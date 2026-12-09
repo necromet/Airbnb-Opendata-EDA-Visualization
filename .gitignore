@@ -1,0 +1,7 @@
+/.venv/
+/airbnb.db
+/airbnb.db.wal
+/Airbnb_Open_Data2.csv
+/.airbnb-build-*/
+__pycache__/
+.ipynb_checkpoints/

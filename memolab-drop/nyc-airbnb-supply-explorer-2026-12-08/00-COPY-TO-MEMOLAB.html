@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NYC Airbnb Supply Explorer — Copy to MemoLab</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-2: #191f2e;
+      --border: #273046;
+      --text: #e6ebf5;
+      --muted: #98a4be;
+      --accent: #38bdf8;
+      --accent-ink: #06131c;
+      --success: #34d399;
+      --code-bg: #090c12;
+    }
+    html[data-theme="light"] {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-2: #eef2f8;
+      --border: #d5deec;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-ink: #ffffff;
+      --success: #059669;
+      --code-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 120ms ease, border-color 120ms ease;
+    }
+    button:hover { border-color: var(--accent); }
+    button:active { transform: translateY(1px); }
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    .guide-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+    .guide-banner strong { color: var(--accent); }
+    .guide-banner ol { margin: 8px 0 0 18px; padding: 0; }
+    .guide-banner li { margin: 4px 0; }
+    .preview-doc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 32px;
+    }
+    .section-copy-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 26px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .section-copy-bar h2 {
+      margin: 0;
+      border: none;
+      padding: 0;
+    }
+    .section-copy-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      background: var(--surface-2);
+    }
+    .preview-doc h2 { font-size: 1.35rem; margin-top: 1.6rem; }
+    .preview-doc h3 { font-size: 1.1rem; margin-top: 1.2rem; }
+    .preview-doc a { color: var(--accent); }
+    .preview-doc pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .preview-doc code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+    }
+    .preview-doc blockquote {
+      margin: 14px 0;
+      padding: 10px 14px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface-2);
+      border-radius: 0 8px 8px 0;
+    }
+    .pv-callout {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin: 12px 0;
+    }
+    .pv-callout-icon {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      white-space: nowrap;
+      margin-top: 3px;
+    }
+    .pv-callout-body > :first-child { margin-top: 0; }
+    .pv-callout-body > :last-child { margin-bottom: 0; }
+    .pv-toggle {
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      padding: 10px 14px;
+    }
+    .pv-toggle summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .pv-toggle-body { margin-top: 10px; }
+    .pv-layout {
+      display: grid;
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .pv-layout-columns-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .pv-layout-columns-3 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .pv-layout-bento { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .pv-layout-slot {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--bg);
+    }
+    .pv-tabs {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 14px 0;
+      overflow: hidden;
+    }
+    .pv-tab-bar {
+      display: flex;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .pv-tab-btn {
+      font-size: 12.5px;
+      padding: 5px 11px;
+      border-radius: 6px;
+    }
+    .pv-tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .pv-tab-panel { display: none; padding: 14px 16px; }
+    .pv-tab-panel.active { display: block; }
+    .pv-cell {
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--bg);
+    }
+    .pv-cell-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .pv-cell-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .pv-table-wrap { overflow-x: auto; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--surface-2); font-weight: 600; }
+    .pv-task-list { list-style: none; padding-left: 4px; }
+    .pv-task-item { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; }
+    .pv-task-item input { margin-top: 5px; }
+    .pv-figure { margin: 14px 0; }
+    .pv-figure img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+    .pv-figure figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--success);
+      color: #042f2e;
+      font-weight: 700;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 150ms ease, transform 150ms ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-group">
+        <h1>NYC Airbnb Supply Explorer</h1>
+        <div class="meta-row"><span class="pill">Callouts</span><span class="pill">Layout:bento</span><span class="pill">DuckDB SQL</span><span class="pill">KPI Cards</span><span class="pill">Tabs</span><span class="pill">Page Filters</span><span class="pill">Chart:stacked-bar</span><span class="pill">Chart:grouped-bar</span><span class="pill">Chart:horizontal-bar</span><span class="pill">Chart:area</span><span class="pill">Expandable Cards</span><span class="pill">Layout:columns-2</span><span class="pill">Pyodide Python</span><span class="pill">Tables</span><span class="pill">Checklists</span></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="copy-all-btn">Copy Entire Memo for MemoLab</button>
+        <button type="button" id="copy-md-btn">Copy Markdown Fallback</button>
+        <button type="button" id="theme-btn">Toggle Light / Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="guide-banner">
+      <strong>Paste Instructions (Preserves All MemoLab Components):</strong>
+      <ol>
+        <li>Drop <code>datasets/</code> (airbnb_listings.parquet, airbnb_quality_audit.csv) into MemoLab and click <strong>Import for analysis</strong> (or paste first and click the inline <strong>Import</strong> button on any SQL cell).</li>
+        <li>Click <strong>Copy Entire Memo for MemoLab</strong> above.</li>
+        <li>In MemoLab, click onto an <strong>empty top-level line</strong> of your page (not inside a list, callout, or tab) and press <code>Cmd+V</code>.</li>
+        <li>Click <strong>Run All</strong> in MemoLab so DuckDB SQL cells, charts, KPIs, filters, and Pyodide Python cells execute.</li>
+      </ol>
+    </section>
+
+    <article class="preview-doc" id="preview-root">
+      <h1>NYC Airbnb Supply Explorer — Portfolio Case Study &amp; Live BI</h1><p><span style="color: #475569; font-family: &#39;Inter&#39;, sans-serif; font-size: 16px">An end-to-end DuckDB data pipeline, statistical analysis core, and interactive Streamlit dashboard comparing short-term rental inventory across New York City’s five boroughs and evaluating listing settings against review activity.</span></p><div class="pv-callout"><span class="pv-callout-icon">Database</span><div class="pv-callout-body"><p><strong>Stage datasets first for live SQL &amp; Python: </strong>Drag <code>datasets/airbnb_listings.parquet</code> (102,058 cleaned listings) and <code>datasets/airbnb_quality_audit.csv</code> onto your MemoLab page and click <strong>Import for analysis</strong>, then click <strong>Run All</strong> to activate all KPIs, filters, BI charts, and Pyodide statistical tests.</p></div></div><div class="pv-layout pv-layout-bento"><div class="pv-layout-slot"><h3>Headline Supply Divergence</h3><p>Across <strong>102,058</strong> cleaned listings (<strong>102,057</strong> distinct hosts), <strong>60.5%</strong> of Manhattan listings are entire homes or apartments (<code>26,331 / 43,558</code>), whereas <strong>58.4%</strong> of Queens listings are private rooms (<code>7,712 / 13,197</code>). Observational tests on <code>reviews_per_month</code> show null differences for instant booking (<code>p = 0.583</code>) and cancellation policy (<code>p = 0.165</code>).</p></div><div class="pv-layout-slot"><h3>Reproducible ETL Contract</h3><p>A single <code>clean_listings()</code> function powers both the exploratory notebook and an atomic <code>TemporaryDirectory</code> DuckDB build, isolating corrupt CSVs and preserving a <code>data_quality</code> audit row.</p></div><div class="pv-layout-slot"><h3>Verified Stack &amp; Snapshot</h3><p>Python 3.13, DuckDB 2.0, pandas 3.1, SciPy 1.18, statsmodels 0.15, Plotly 7.2, and Streamlit 1.67 — verified by <strong>7/7 passing</strong> <code>unittest</code> checks on <code>102,599</code> source rows.</p></div></div><div class="pv-cell pv-width-full"><div class="pv-cell-head"><span>SQL CELL: Dataset Overview Metrics</span><span>local-duckdb · queryName=dataset_overview · hideOnPublish · autoRun</span></div><pre><code>SELECT
+    COUNT(*) AS unique_listings,
+    COUNT(DISTINCT host_id) AS distinct_hosts,
+    ROUND(
+        COUNT(DISTINCT CASE WHEN host_identity_verified = 'verified' THEN host_id END) * 1.0
+        / NULLIF(COUNT(DISTINCT host_id), 0),
+        4
+    ) AS verified_host_share,
+    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,
+    ROUND(AVG(availability_365), 1) AS mean_availability_days
+FROM &quot;airbnb_listings&quot;</code></pre></div><div class="pv-cell pv-width-1-3"><div class="pv-cell-head"><span>KPI CARD (1/3): Unique Cleaned Listings</span><span>note-query · from=dataset_overview · autoRun</span></div><pre><code>{
+  &quot;title&quot;: &quot;Unique Cleaned Listings&quot;,
+  &quot;subtitle&quot;: &quot;From 102,599 source rows (541 duplicates removed)&quot;,
+  &quot;valueColumn&quot;: &quot;unique_listings&quot;,
+  &quot;valueFormat&quot;: &quot;num0&quot;,
+  &quot;valueAggregation&quot;: &quot;first&quot;
+}</code></pre></div><div class="pv-cell pv-width-1-3"><div class="pv-cell-head"><span>KPI CARD (1/3): Verified Hosts Share</span><span>note-query · from=dataset_overview · autoRun</span></div><pre><code>{
+  &quot;title&quot;: &quot;Verified Hosts Share&quot;,
+  &quot;subtitle&quot;: &quot;Distinct verified hosts across 102,057 hosts&quot;,
+  &quot;valueColumn&quot;: &quot;verified_host_share&quot;,
+  &quot;valueFormat&quot;: &quot;pct1&quot;,
+  &quot;valueAggregation&quot;: &quot;first&quot;
+}</code></pre></div><div class="pv-cell pv-width-1-3"><div class="pv-cell-head"><span>KPI CARD (1/3): Mean Reviews / Month</span><span>note-query · from=dataset_overview · autoRun</span></div><pre><code>{
+  &quot;title&quot;: &quot;Mean Reviews / Month&quot;,
+  &quot;subtitle&quot;: &quot;n = 86,240 recorded (median 0.740)&quot;,
+  &quot;valueColumn&quot;: &quot;mean_reviews_per_month&quot;,
+  &quot;valueFormat&quot;: &quot;num2&quot;,
+  &quot;valueAggregation&quot;: &quot;first&quot;
+}</code></pre></div><div class="pv-tabs"><div class="pv-tab-bar"><button type="button" class="pv-tab-btn active" data-tab-idx="0">Supply &amp; Interactive BI</button><button type="button" class="pv-tab-btn" data-tab-idx="1">Statistical Comparisons</button><button type="button" class="pv-tab-btn" data-tab-idx="2">Architecture &amp; Data Pipeline</button><button type="button" class="pv-tab-btn" data-tab-idx="3">Verification &amp; Reproducibility</button></div><div class="pv-tab-panel active" data-tab-idx="0"><h2>Interactive Borough &amp; Room-Type Supply Explorer</h2><p>Filter by borough or room type below to slice the reactive BI grid. Following <code>dashboard/supply.py</code>, <code>borough_share</code> always uses <strong>all listings in that borough</strong> as its denominator so filtering to <em>Private room</em> keeps Queens at <strong>58.4%</strong> rather than an inflated 100%.</p><div class="pv-cell pv-width-full"><div class="pv-cell-head"><span>SQL CELL: Borough × Room Type Datamart</span><span>local-duckdb · queryName=borough_room_datamart · hideOnPublish · autoRun</span></div><pre><code>SELECT
+    neighbourhood_group AS borough,
+    room_type,
+    COUNT(*) AS listings,
+    COUNT(CASE WHEN host_identity_verified = 'verified' THEN 1 END) AS verified_listings,
+    SUM(COALESCE(number_of_reviews, 0)) AS total_reviews,
+    SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group) AS borough_total,
+    ROUND(COUNT(*) * 1.0 / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group), 0), 4) AS borough_share,
+    ROUND(AVG(price), 2) AS avg_price,
+    ROUND(AVG(availability_365), 1) AS avg_availability_days,
+    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month
+FROM &quot;airbnb_listings&quot;
+WHERE neighbourhood_group IS NOT NULL
+GROUP BY neighbourhood_group, room_type
+ORDER BY borough_total DESC, listings DESC</code></pre></div><div class="pv-cell pv-width-full"><div class="pv-cell-head"><span>SQL CELL: Borough Availability &amp; Rating Summary</span><span>local-duckdb · queryName=borough_summary · hideOnPublish · autoRun</span></div><pre><code>SELECT
+    neighbourhood_group AS borough,
+    COUNT(*) AS listings,
+    COUNT(DISTINCT host_id) AS distinct_hosts,
+    ROUND(
+        COUNT(DISTINCT CASE WHEN host_identity_verified = 'verified' THEN host_id END) * 1.0
+        / NULLIF(COUNT(DISTINCT host_id), 0),
+        4
+    ) AS verified_host_share,
+    ROUND(AVG(price), 2) AS avg_price,
+    ROUND(QUANTILE_CONT(price, 0.5), 2) AS median_price,
+    ROUND(AVG(availability_365), 1) AS avg_availability_days,
+    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month,
+    ROUND(AVG(review_rate_number), 2) AS avg_rating
+FROM &quot;airbnb_listings&quot;
+WHERE neighbourhood_group IS NOT NULL
+GROUP BY ALL
+ORDER BY avg_availability_days ASC</code></pre></div><div class="pv-cell pv-width-full"><div class="pv-cell-head"><span>SQL CELL: Listings by Construction Year</span><span>local-duckdb · queryName=construction_year_mix · hideOnPublish · autoRun</span></div><pre><code>SELECT
+    CAST(construction_year AS INTEGER) AS construction_year,
+    neighbourhood_group AS borough,
+    room_type,
+    COUNT(*) AS listings,
+    ROUND(AVG(price), 2) AS avg_price
+FROM &quot;airbnb_listings&quot;
+WHERE construction_year IS NOT NULL AND neighbourhood_group IS NOT NULL
+GROUP BY ALL
+ORDER BY construction_year ASC, listings DESC</code></pre></div><div class="pv-cell pv-filter pv-width-1-2"><div class="pv-cell-head"><span>PAGE FILTER (dropdown)</span><span>Borough</span></div><div class="pv-cell-meta">source=borough_room_datamart · column=borough · filterName=borough_filter</div></div><div class="pv-cell pv-filter pv-width-1-2"><div class="pv-cell-head"><span>PAGE FILTER (dropdown)</span><span>Room Type</span></div><div class="pv-cell-meta">source=borough_room_datamart · column=room_type · filterName=room_type_filter</div></div><div class="pv-cell pv-width-1-3"><div class="pv-cell-head"><span>KPI CARD (1/3): Listings (Known Boroughs)</span><span>note-query · from=borough_room_datamart · autoRun</span></div><pre><code>{
+  &quot;title&quot;: &quot;Listings (Known Boroughs)&quot;,
+  &quot;subtitle&quot;: &quot;29 unknown-borough listings excluded from borough shares&quot;,
+  &quot;valueColumn&quot;: &quot;listings&quot;,
+  &quot;valueFormat&quot;: &quot;num0&quot;,
+  &quot;valueAggregation&quot;: &quot;sum&quot;
+}</code></pre></div><div class="pv-cell pv-width-1-3"><div class="pv-cell-head"><span>KPI CARD (1/3): Verified-Host Listings</span><span>note-query · from=borough_room_datamart · autoRun</span></div><pre><code>{
+  &quot;title&quot;: &quot;Verified-Host Listings&quot;,
+  &quot;subtitle&quot;: &quot;Listings marked host_identity_verified = 'verified'&quot;,
+  &quot;valueColumn&quot;: &quot;verified_listings&quot;,
+  &quot;valueFormat&quot;: &quot;num0&quot;,
+  &quot;valueAggregation&quot;: &quot;sum&quot;
+}</code></pre></div><div class="pv-cell pv-width-1-3"><div class="pv-cell-head"><span>KPI CARD (1/3): Total Recorded Reviews</span><span>note-query · from=borough_room_datamart · autoRun</span></div><pre><code>{
+  &quot;title&quot;: &quot;Total Recorded Reviews&quot;,
+  &quot;subtitle&quot;: &quot;Cumulative number_of_reviews across selection&quot;,
+  &quot;valueColumn&quot;: &quot;total_reviews&quot;,
+  &quot;valueFormat&quot;: &quot;num0&quot;,
+  &quot;valueAggregation&quot;: &quot;sum&quot;
+}</code></pre></div><div class="pv-cell pv-width-1-2"><div class="pv-cell-head"><span>CHART (stacked-bar) (1/2): Room-Type Share by Borough (Full Borough Denominator)</span><span>note-query · from=borough_room_datamart · autoRun</span></div><pre><code>{
+  &quot;seriesColumn&quot;: &quot;room_type&quot;,
+  &quot;aggregation&quot;: &quot;sum&quot;,
+  &quot;sortBy&quot;: &quot;metric_desc&quot;,
+  &quot;yFormat&quot;: &quot;pct1&quot;,
+  &quot;xLabel&quot;: &quot;Borough&quot;,
+  &quot;yLabel&quot;: &quot;Share of borough listings&quot;,
+  &quot;showGrid&quot;: true,
+  &quot;showLegend&quot;: true,
+  &quot;legendPosition&quot;: &quot;top&quot;,
+  &quot;palette&quot;: &quot;categorical&quot;
+}</code></pre></div><div class="pv-cell pv-width-1-2"><div class="pv-cell-head"><span>CHART (grouped-bar) (1/2): Listing Volume by Borough &amp; Room Type</span><span>note-query · from=borough_room_datamart · autoRun</span></div><pre><code>{
+  &quot;seriesColumn&quot;: &quot;room_type&quot;,
+  &quot;aggregation&quot;: &quot;sum&quot;,
+  &quot;sortBy&quot;: &quot;metric_desc&quot;,
+  &quot;yFormat&quot;: &quot;num0&quot;,
+  &quot;xLabel&quot;: &quot;Borough&quot;,
+  &quot;yLabel&quot;: &quot;Listings&quot;,
+  &quot;showGrid&quot;: true,
+  &quot;showLegend&quot;: true,
+  &quot;legendPosition&quot;: &quot;top&quot;,
+  &quot;palette&quot;: &quot;ocean&quot;
+}</code></pre></div><div class="pv-cell pv-width-1-2"><div class="pv-cell-head"><span>CHART (horizontal-bar) (1/2): Mean Valid Calendar Availability by Borough (0–365 Days)</span><span>note-query · from=borough_summary · autoRun</span></div><pre><code>{
+  &quot;aggregation&quot;: &quot;none&quot;,
+  &quot;sortBy&quot;: &quot;metric_asc&quot;,
+  &quot;yFormat&quot;: &quot;num1&quot;,
+  &quot;xLabel&quot;: &quot;Borough&quot;,
+  &quot;yLabel&quot;: &quot;Mean available days&quot;,
+  &quot;showGrid&quot;: true,
+  &quot;showLegend&quot;: false,
+  &quot;palette&quot;: &quot;warm&quot;
+}</code></pre></div><div class="pv-cell pv-width-1-2"><div class="pv-cell-head"><span>CHART (area) (1/2): Listings by Recorded Construction Year (2003–2022)</span><span>note-query · from=construction_year_mix · autoRun</span></div><pre><code>{
+  &quot;seriesColumn&quot;: &quot;borough&quot;,
+  &quot;aggregation&quot;: &quot;sum&quot;,
+  &quot;sortBy&quot;: &quot;x_asc&quot;,
+  &quot;yFormat&quot;: &quot;num0&quot;,
+  &quot;xLabel&quot;: &quot;Construction year&quot;,
+  &quot;yLabel&quot;: &quot;Listings&quot;,
+  &quot;showGrid&quot;: true,
+  &quot;showLegend&quot;: true,
+  &quot;legendPosition&quot;: &quot;top&quot;,
+  &quot;palette&quot;: &quot;categorical&quot;
+}</code></pre></div><div class="pv-cell pv-width-full"><div class="pv-cell-head"><span>SQL LINKED TABLE: Borough × Room-Type Supply Breakdown</span><span>note-query · from=borough_room_datamart · autoRun</span></div><pre><code>{
+  &quot;borough&quot;: {
+    &quot;contentType&quot;: &quot;text&quot;,
+    &quot;align&quot;: &quot;left&quot;
+  },
+  &quot;room_type&quot;: {
+    &quot;contentType&quot;: &quot;text&quot;,
+    &quot;align&quot;: &quot;left&quot;
+  },
+  &quot;listings&quot;: {
+    &quot;format&quot;: &quot;num0&quot;,
+    &quot;contentType&quot;: &quot;bar&quot;,
+    &quot;align&quot;: &quot;right&quot;,
+    &quot;summary&quot;: &quot;sum&quot;
+  },
+  &quot;borough_share&quot;: {
+    &quot;format&quot;: &quot;pct1&quot;,
+    &quot;contentType&quot;: &quot;colorscale&quot;,
+    &quot;align&quot;: &quot;right&quot;
+  },
+  &quot;avg_price&quot;: {
+    &quot;format&quot;: &quot;usd0&quot;,
+    &quot;contentType&quot;: &quot;text&quot;,
+    &quot;align&quot;: &quot;right&quot;
+  },
+  &quot;avg_availability_days&quot;: {
+    &quot;format&quot;: &quot;num1&quot;,
+    &quot;contentType&quot;: &quot;text&quot;,
+    &quot;align&quot;: &quot;right&quot;
+  },
+  &quot;avg_reviews_per_month&quot;: {
+    &quot;format&quot;: &quot;num2&quot;,
+    &quot;contentType&quot;: &quot;text&quot;,
+    &quot;align&quot;: &quot;right&quot;
+  }
+}</code></pre></div><details class="pv-toggle"><summary>Engineering Note: Preventing Denominator Distortion &amp; Zero-Count Gaps</summary><div class="pv-toggle-body"><p>In <code>dashboard/supply.py</code>, borough shares are calculated before filtering by room type and missing combinations (such as hotel rooms in the Bronx and Staten Island) are explicitly reindexed to <code>0</code> via <code>reindex(..., fill_value=0)</code>. In this MemoLab datamart, the DuckDB window function <code>SUM(listings) OVER (PARTITION BY borough)</code> preserves the exact same invariant.</p></div></details></div><div class="pv-tab-panel" data-tab-idx="1"><h2>Observational Listing-Setting Comparisons</h2><div class="pv-callout"><span class="pv-callout-icon">AlertTriangle</span><div class="pv-callout-body"><p><strong>Observational scope (no causal claims): </strong>The bundled dataset lacks booking counts and randomized assignments. Both tests measure unadjusted associations on <code>reviews_per_month</code> (right-skewed: overall mean <code>1.375</code>, median <code>0.740</code>, missing for <code>15,818</code> of <code>102,058</code> listings).</p></div></div><div class="pv-cell pv-width-full"><div class="pv-cell-head"><span>SQL CELL: Setting Review Activity Cohorts</span><span>local-duckdb · queryName=setting_review_cohorts · hideOnPublish · autoRun</span></div><pre><code>SELECT
+    'Instant booking' AS comparison_group,
+    CASE WHEN instant_bookable THEN 'Enabled' ELSE 'Disabled' END AS setting_value,
+    COUNT(*) AS eligible_listings,
+    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,
+    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,
+    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month
+FROM &quot;airbnb_listings&quot;
+WHERE reviews_per_month IS NOT NULL AND instant_bookable IS NOT NULL
+GROUP BY instant_bookable
+UNION ALL
+SELECT
+    'Cancellation policy' AS comparison_group,
+    cancellation_policy AS setting_value,
+    COUNT(*) AS eligible_listings,
+    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,
+    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,
+    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month
+FROM &quot;airbnb_listings&quot;
+WHERE reviews_per_month IS NOT NULL AND cancellation_policy IS NOT NULL
+GROUP BY cancellation_policy
+ORDER BY comparison_group ASC, eligible_listings DESC</code></pre></div><div class="pv-layout pv-layout-columns-2"><div class="pv-layout-slot"><h3>Instant Booking (Welch’s t-Test)</h3><p><strong>Observed difference: </strong><code>+0.007</code> reviews/month (enabled <code>1.379</code> vs. disabled <code>1.372</code>).</p><p><strong>95% CI &amp; p-value: </strong><code>-0.017 to +0.030</code>, <code>p = 0.583</code> (<code>15,915</code> excluded). Because the interval spans zero, there is no statistical evidence of a mean difference.</p></div><div class="pv-layout-slot"><h3>Cancellation Policy (One-Way ANOVA)</h3><p><strong>Largest gap between means: </strong><code>0.026</code> reviews/month (flexible <code>1.386</code>, moderate <code>1.382</code>, strict <code>1.360</code>).</p><p><strong>Omnibus test &amp; gate: </strong><code>F = 1.80</code>, <code>p = 0.165</code> (<code>15,888</code> excluded). Pairwise Tukey HSD tests are gated at <code>α = 0.05</code> and suppressed.</p></div></div><div class="pv-cell pv-width-full"><div class="pv-cell-head"><span>CHART (grouped-bar): Mean vs. Median Reviews/Month by Listing Setting</span><span>note-query · from=setting_review_cohorts · autoRun</span></div><pre><code>{
+  &quot;aggregation&quot;: &quot;none&quot;,
+  &quot;sortBy&quot;: &quot;none&quot;,
+  &quot;yFormat&quot;: &quot;num2&quot;,
+  &quot;xLabel&quot;: &quot;Listing setting&quot;,
+  &quot;yLabel&quot;: &quot;Reviews per month&quot;,
+  &quot;showGrid&quot;: true,
+  &quot;showLegend&quot;: true,
+  &quot;legendPosition&quot;: &quot;top&quot;,
+  &quot;palette&quot;: &quot;categorical&quot;
+}</code></pre></div><div class="pv-cell pv-width-full"><div class="pv-cell-head"><span>SQL LINKED TABLE: Review Activity Cohorts by Listing Setting</span><span>note-query · from=setting_review_cohorts · autoRun</span></div><pre><code>{
+  &quot;comparison_group&quot;: {
+    &quot;contentType&quot;: &quot;text&quot;,
+    &quot;align&quot;: &quot;left&quot;
+  },
+  &quot;setting_value&quot;: {
+    &quot;contentType&quot;: &quot;text&quot;,
+    &quot;align&quot;: &quot;left&quot;
+  },
+  &quot;eligible_listings&quot;: {
+    &quot;format&quot;: &quot;num0&quot;,
+    &quot;contentType&quot;: &quot;bar&quot;,
+    &quot;align&quot;: &quot;right&quot;
+  },
+  &quot;mean_reviews_per_month&quot;: {
+    &quot;format&quot;: &quot;num3&quot;,
+    &quot;contentType&quot;: &quot;text&quot;,
+    &quot;align&quot;: &quot;right&quot;
+  },
+  &quot;median_reviews_per_month&quot;: {
+    &quot;format&quot;: &quot;num3&quot;,
+    &quot;contentType&quot;: &quot;text&quot;,
+    &quot;align&quot;: &quot;right&quot;
+  },
+  &quot;stddev_reviews_per_month&quot;: {
+    &quot;format&quot;: &quot;num3&quot;,
+    &quot;contentType&quot;: &quot;text&quot;,
+    &quot;align&quot;: &quot;right&quot;
+  }
+}</code></pre></div><div class="pv-cell pv-python"><div class="pv-cell-head"><span>PYTHON (PYODIDE WASM)</span><span>Reproduce Welch's t-Test &amp; One-Way ANOVA in Pyodide WASM</span></div><div class="pv-cell-meta">packages: pandas, scipy</div><pre><code>import pandas as pd
+from scipy import stats
+
+reviews = await note.asql(&quot;&quot;&quot;
+    SELECT reviews_per_month, instant_bookable, cancellation_policy
+    FROM &quot;airbnb_listings&quot;
+    WHERE reviews_per_month IS NOT NULL
+&quot;&quot;&quot;)
+for col in (&quot;reviews_per_month&quot;, &quot;instant_bookable&quot;, &quot;cancellation_policy&quot;):
+    if reviews[col].dtype == &quot;object&quot;:
+        reviews[col] = [None if type(v).__name__ == &quot;JsNull&quot; else v for v in reviews[col]]
+reviews[&quot;reviews_per_month&quot;] = pd.to_numeric(reviews[&quot;reviews_per_month&quot;], errors=&quot;coerce&quot;)
+reviews = reviews.dropna(subset=[&quot;reviews_per_month&quot;])
+
+# 1. Instant booking: two-sided Welch's t-test (mirrors listing_analysis.py)
+instant = reviews.dropna(subset=[&quot;instant_bookable&quot;])
+enabled = instant.loc[instant[&quot;instant_bookable&quot;] == True, &quot;reviews_per_month&quot;]
+disabled = instant.loc[instant[&quot;instant_bookable&quot;] == False, &quot;reviews_per_month&quot;]
+welch = stats.ttest_ind(enabled, disabled, equal_var=False)
+ci = welch.confidence_interval()
+
+# 2. Cancellation policy: one-way ANOVA, Tukey HSD gated at alpha = 0.05
+policies = reviews.dropna(subset=[&quot;cancellation_policy&quot;])
+policy_means = policies.groupby(&quot;cancellation_policy&quot;)[&quot;reviews_per_month&quot;].mean()
+samples = [g[&quot;reviews_per_month&quot;].to_numpy() for _, g in policies.groupby(&quot;cancellation_policy&quot;)]
+anova = stats.f_oneway(*samples)
+
+pd.DataFrame([
+    {
+        &quot;Comparison&quot;: &quot;Instant booking (Welch t-test)&quot;,
+        &quot;Eligible_Listings&quot;: len(instant),
+        &quot;Observed_Effect&quot;: f&quot;{enabled.mean() - disabled.mean():+.4f} reviews/mo&quot;,
+        &quot;Test_Statistic&quot;: f&quot;t = {welch.statistic:.3f}&quot;,
+        &quot;P_Value&quot;: round(float(welch.pvalue), 4),
+        &quot;Gate_Decision&quot;: f&quot;95% CI [{ci.low:+.3f}, {ci.high:+.3f}] spans 0&quot;,
+    },
+    {
+        &quot;Comparison&quot;: &quot;Cancellation policy (One-way ANOVA)&quot;,
+        &quot;Eligible_Listings&quot;: len(policies),
+        &quot;Observed_Effect&quot;: f&quot;{policy_means.max() - policy_means.min():.4f} max gap&quot;,
+        &quot;Test_Statistic&quot;: f&quot;F = {anova.statistic:.3f}&quot;,
+        &quot;P_Value&quot;: round(float(anova.pvalue), 4),
+        &quot;Gate_Decision&quot;: &quot;p &gt;= 0.05; Tukey HSD suppressed&quot;,
+    },
+])</code></pre></div></div><div class="pv-tab-panel" data-tab-idx="2"><h2>End-to-End Architecture &amp; Data Quality Contract</h2><div class="pv-layout pv-layout-columns-2"><div class="pv-layout-slot"><h3>Single-Source Cleaning Flow</h3><ol><li><p><code>Airbnb_Open_Data.csv</code> (102,599 rows) is loaded by <code>clean_listings()</code> in <code>prepare_data.py</code>.</p></li><li><p>Exact duplicates are dropped (541 rows), primary-key uniqueness on <code>id</code> is asserted, and borough typos (<code>manhatan</code>, <code>brookln</code>) are normalized.</p></li><li><p>The pipeline writes <code>airbnb_data</code> + <code>data_quality</code> into <code>airbnb.db</code>, shared by both <code>data_preparation.ipynb</code> and <code>data_dashboard_and_abtest.py</code>.</p></li></ol></div><div class="pv-layout-slot"><h3>Atomic Write &amp; Cache Safety</h3><ul><li><p><strong>Atomic database swap: </strong>Builds inside <code>TemporaryDirectory</code> and replaces the live file via <code>Path.replace()</code> so bad CSVs cannot corrupt <code>airbnb.db</code>.</p></li><li><p><strong>Cache invalidation: </strong>Streamlit’s <code>@st.cache_data</code> keys on <code>st_mtime_ns</code> and validates <code>data_version == 1</code>.</p></li><li><p><strong>Distinct-host denominator: </strong><code>verified_host_share()</code> deduplicates <code>host_id</code> before dividing, preventing multi-listing hosts from inflating verification rates.</p></li></ul></div></div><div class="pv-table-wrap"><table><tbody><tr><th colspan="3"><p>Codebase Layer &amp; Module Inventory</p></th></tr><tr><th><p>Layer</p></th><th><p>Key Files</p></th><th><p>Responsibility</p></th></tr><tr><td><p><strong>Data preparation</strong></p></td><td><p><code>prepare_data.py</code></p></td><td><p>Deduplication, ID validation, typo &amp; currency cleaning, range masking, atomic DuckDB build</p></td></tr><tr><td><p><strong>Statistical core</strong></p></td><td><p><code>listing_analysis.py</code></p></td><td><p>Borough room-mix shares, distinct verified-host share, Welch’s t-test, one-way ANOVA + gated Tukey HSD</p></td></tr><tr><td><p><strong>Dashboard entry</strong></p></td><td><p><code>data_dashboard_and_abtest.py</code></p></td><td><p>Read-only DuckDB loader with mtime cache invalidation and four-tab Streamlit layout</p></td></tr><tr><td><p><strong>Dashboard views</strong></p></td><td><p><code>dashboard/supply.py, reviews.py, details.py, charts.py, styles.css</code></p></td><td><p>Interactive borough/room filters, review cohort tables, host ratings &amp; availability charts, methods</p></td></tr><tr><td><p><strong>Exploratory notebook</strong></p></td><td><p><code>data_preparation.ipynb</code></p></td><td><p>DuckDB SQL room-mix query, quality audit inspection, and numeric field summaries</p></td></tr><tr><td><p><strong>Test suite</strong></p></td><td><p><code>tests/test_prepare_data.py, test_analysis.py, test_dashboard.py</code></p></td><td><p>7 regression and Streamlit AppTest checks covering edge cases and statistical directions</p></td></tr></tbody></table></div><div class="pv-cell pv-width-full"><div class="pv-cell-head"><span>SQL CELL: Data Quality Audit</span><span>local-duckdb · queryName=quality_audit_view · hideOnPublish · autoRun</span></div><pre><code>SELECT
+    check_order,
+    check_name,
+    record_count,
+    handling
+FROM &quot;airbnb_quality_audit&quot;
+ORDER BY check_order ASC</code></pre></div><div class="pv-cell pv-width-full"><div class="pv-cell-head"><span>SQL LINKED TABLE: Data Quality Audit of Bundled CSV (data_quality)</span><span>note-query · from=quality_audit_view · autoRun</span></div><pre><code>{
+  &quot;check_order&quot;: {
+    &quot;format&quot;: &quot;num0&quot;,
+    &quot;contentType&quot;: &quot;text&quot;,
+    &quot;align&quot;: &quot;right&quot;
+  },
+  &quot;check_name&quot;: {
+    &quot;contentType&quot;: &quot;text&quot;,
+    &quot;align&quot;: &quot;left&quot;
+  },
+  &quot;record_count&quot;: {
+    &quot;format&quot;: &quot;num0&quot;,
+    &quot;contentType&quot;: &quot;bar&quot;,
+    &quot;align&quot;: &quot;right&quot;
+  },
+  &quot;handling&quot;: {
+    &quot;contentType&quot;: &quot;text&quot;,
+    &quot;align&quot;: &quot;left&quot;
+  }
+}</code></pre></div><details class="pv-toggle"><summary>Cleaning Rules &amp; 26-Column Schema Summary</summary><div class="pv-toggle-body"><ul><li><p><strong>Column normalization: </strong>Lowercase snake_case; drops source <code>license</code> column; parses <code>price</code> ($50–$1,200) and <code>service_fee</code> ($10–$240) to numeric.</p></li><li><p><strong>Range masking: </strong>Masks <code>availability_365</code> outside <code>0–365</code> (3,185 rows) to <code>NULL</code> while preserving <code>availability_invalid = TRUE</code>; masks <code>minimum_nights &lt; 1</code> (13 rows) to <code>NULL</code>.</p></li><li><p><strong>Host &amp; rating context: </strong>Mean 5-point rating is <code>3.29</code> (verified, <code>n = 50,687</code>) vs. <code>3.27</code> (unconfirmed, <code>n = 50,777</code>).</p></li></ul></div></details></div><div class="pv-tab-panel" data-tab-idx="3"><h2>Automated Checks &amp; Local Reproduction</h2><ul class="pv-task-list"><li class="pv-task-item"><input type="checkbox" disabled checked><div><p><strong>Data preparation tests (3 checks): </strong>Exact deduplication, invalid availability/minimum-night masking, atomic rollback on conflicting IDs, and full-borough share denominators.</p></div></li><li class="pv-task-item"><input type="checkbox" disabled checked><div><p><strong>Statistical analysis tests (3 checks): </strong>Distinct-host verification share, Welch CI sign/direction, and Tukey HSD significant vs. non-significant branches.</p></div></li><li class="pv-task-item"><input type="checkbox" disabled checked><div><p><strong>Dashboard AppTest (1 check): </strong>Zero-count borough handling under room-type filtering and empty-selection state.</p></div></li><li class="pv-task-item"><input type="checkbox" disabled checked><div><p><strong>Database build verification: </strong>102,058 unique listings prepared from 102,599 source rows (541 duplicates removed, 3,185 invalid availability values flagged).</p></div></li></ul><details class="pv-toggle"><summary>Local Setup &amp; CLI Commands (Python 3.13)</summary><div class="pv-toggle-body"><div class="pv-code"><div class="pv-badge-row"><span>bash</span></div><pre><code>python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python prepare_data.py
+python -m unittest discover -s tests -v
+python -m streamlit run data_dashboard_and_abtest.py</code></pre></div></div></details><details class="pv-toggle"><summary>Known Limitations &amp; Analytical Caveats</summary><div class="pv-toggle-body"><ul><li><p><strong>Unspecified collection date: </strong>Findings apply strictly to the bundled <a href="https://www.kaggle.com/datasets/arianazmoudeh/airbnbopendata" target="_blank" rel="noopener noreferrer">Kaggle Airbnb Open Data</a> snapshot.</p></li><li><p><strong>Unadjusted observational groups: </strong>Welch’s t-test and one-way ANOVA do not control for borough, room type, price, or host tenure.</p></li><li><p><strong>Right-skewed &amp; partially missing reviews: </strong><code>reviews_per_month</code> has mean <code>1.375</code> vs. median <code>0.740</code> and is missing for <code>15.5%</code> of listings.</p></li><li><p><strong>Ambiguous calendar availability: </strong><code>availability_365</code> conflates guest bookings with host calendar blocks and is reported descriptively.</p></li></ul></div></details></div></div>
+    </article>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="application/json" id="memolab-payload">{"fullHtml":"<h1>NYC Airbnb Supply Explorer — Portfolio Case Study &amp; Live BI</h1><p><span style=\"color: #475569; font-family: &#39;Inter&#39;, sans-serif; font-size: 16px\">An end-to-end DuckDB data pipeline, statistical analysis core, and interactive Streamlit dashboard comparing short-term rental inventory across New York City’s five boroughs and evaluating listing settings against review activity.</span></p><div data-type=\"callout\" data-icon=\"Database\" data-emoji=\"Database\"><p><strong>Stage datasets first for live SQL &amp; Python: </strong>Drag <code>datasets/airbnb_listings.parquet</code> (102,058 cleaned listings) and <code>datasets/airbnb_quality_audit.csv</code> onto your MemoLab page and click <strong>Import for analysis</strong>, then click <strong>Run All</strong> to activate all KPIs, filters, BI charts, and Pyodide statistical tests.</p></div><div data-note-layout=\"\" data-layout-preset=\"bento\"><div data-note-layout-slot=\"\"><h3>Headline Supply Divergence</h3><p>Across <strong>102,058</strong> cleaned listings (<strong>102,057</strong> distinct hosts), <strong>60.5%</strong> of Manhattan listings are entire homes or apartments (<code>26,331 / 43,558</code>), whereas <strong>58.4%</strong> of Queens listings are private rooms (<code>7,712 / 13,197</code>). Observational tests on <code>reviews_per_month</code> show null differences for instant booking (<code>p = 0.583</code>) and cancellation policy (<code>p = 0.165</code>).</p></div><div data-note-layout-slot=\"\"><h3>Reproducible ETL Contract</h3><p>A single <code>clean_listings()</code> function powers both the exploratory notebook and an atomic <code>TemporaryDirectory</code> DuckDB build, isolating corrupt CSVs and preserving a <code>data_quality</code> audit row.</p></div><div data-note-layout-slot=\"\"><h3>Verified Stack &amp; Snapshot</h3><p>Python 3.13, DuckDB 2.0, pandas 3.1, SciPy 1.18, statsmodels 0.15, Plotly 7.2, and Streamlit 1.67 — verified by <strong>7/7 passing</strong> <code>unittest</code> checks on <code>102,599</code> source rows.</p></div></div><div data-type=\"sql-cell\" data-source-kind=\"local-duckdb\" data-sql=\"SELECT\n    COUNT(*) AS unique_listings,\n    COUNT(DISTINCT host_id) AS distinct_hosts,\n    ROUND(\n        COUNT(DISTINCT CASE WHEN host_identity_verified = &#39;verified&#39; THEN host_id END) * 1.0\n        / NULLIF(COUNT(DISTINCT host_id), 0),\n        4\n    ) AS verified_host_share,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(AVG(availability_365), 1) AS mean_availability_days\nFROM &quot;airbnb_listings&quot;\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Dataset Overview Metrics\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-query-name=\"dataset_overview\" data-hide-on-publish=\"true\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"kpi\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"dataset_overview\" data-kpi-config=\"{&quot;title&quot;:&quot;Unique Cleaned Listings&quot;,&quot;subtitle&quot;:&quot;From 102,599 source rows (541 duplicates removed)&quot;,&quot;valueColumn&quot;:&quot;unique_listings&quot;,&quot;valueFormat&quot;:&quot;num0&quot;,&quot;valueAggregation&quot;:&quot;first&quot;}\" data-layout-width=\"1/3\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"kpi\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"dataset_overview\" data-kpi-config=\"{&quot;title&quot;:&quot;Verified Hosts Share&quot;,&quot;subtitle&quot;:&quot;Distinct verified hosts across 102,057 hosts&quot;,&quot;valueColumn&quot;:&quot;verified_host_share&quot;,&quot;valueFormat&quot;:&quot;pct1&quot;,&quot;valueAggregation&quot;:&quot;first&quot;}\" data-layout-width=\"1/3\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"kpi\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"dataset_overview\" data-kpi-config=\"{&quot;title&quot;:&quot;Mean Reviews / Month&quot;,&quot;subtitle&quot;:&quot;n = 86,240 recorded (median 0.740)&quot;,&quot;valueColumn&quot;:&quot;mean_reviews_per_month&quot;,&quot;valueFormat&quot;:&quot;num2&quot;,&quot;valueAggregation&quot;:&quot;first&quot;}\" data-layout-width=\"1/3\"></div><div data-note-tabs=\"\"><div data-note-tab-panel=\"\" data-tab-title=\"Supply &amp; Interactive BI\"><h2>Interactive Borough &amp; Room-Type Supply Explorer</h2><p>Filter by borough or room type below to slice the reactive BI grid. Following <code>dashboard/supply.py</code>, <code>borough_share</code> always uses <strong>all listings in that borough</strong> as its denominator so filtering to <em>Private room</em> keeps Queens at <strong>58.4%</strong> rather than an inflated 100%.</p><div data-type=\"sql-cell\" data-source-kind=\"local-duckdb\" data-sql=\"SELECT\n    neighbourhood_group AS borough,\n    room_type,\n    COUNT(*) AS listings,\n    COUNT(CASE WHEN host_identity_verified = &#39;verified&#39; THEN 1 END) AS verified_listings,\n    SUM(COALESCE(number_of_reviews, 0)) AS total_reviews,\n    SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group) AS borough_total,\n    ROUND(COUNT(*) * 1.0 / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group), 0), 4) AS borough_share,\n    ROUND(AVG(price), 2) AS avg_price,\n    ROUND(AVG(availability_365), 1) AS avg_availability_days,\n    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month\nFROM &quot;airbnb_listings&quot;\nWHERE neighbourhood_group IS NOT NULL\nGROUP BY neighbourhood_group, room_type\nORDER BY borough_total DESC, listings DESC\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Borough × Room Type Datamart\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-query-name=\"borough_room_datamart\" data-hide-on-publish=\"true\"></div><div data-type=\"sql-cell\" data-source-kind=\"local-duckdb\" data-sql=\"SELECT\n    neighbourhood_group AS borough,\n    COUNT(*) AS listings,\n    COUNT(DISTINCT host_id) AS distinct_hosts,\n    ROUND(\n        COUNT(DISTINCT CASE WHEN host_identity_verified = &#39;verified&#39; THEN host_id END) * 1.0\n        / NULLIF(COUNT(DISTINCT host_id), 0),\n        4\n    ) AS verified_host_share,\n    ROUND(AVG(price), 2) AS avg_price,\n    ROUND(QUANTILE_CONT(price, 0.5), 2) AS median_price,\n    ROUND(AVG(availability_365), 1) AS avg_availability_days,\n    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month,\n    ROUND(AVG(review_rate_number), 2) AS avg_rating\nFROM &quot;airbnb_listings&quot;\nWHERE neighbourhood_group IS NOT NULL\nGROUP BY ALL\nORDER BY avg_availability_days ASC\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Borough Availability &amp; Rating Summary\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-query-name=\"borough_summary\" data-hide-on-publish=\"true\"></div><div data-type=\"sql-cell\" data-source-kind=\"local-duckdb\" data-sql=\"SELECT\n    CAST(construction_year AS INTEGER) AS construction_year,\n    neighbourhood_group AS borough,\n    room_type,\n    COUNT(*) AS listings,\n    ROUND(AVG(price), 2) AS avg_price\nFROM &quot;airbnb_listings&quot;\nWHERE construction_year IS NOT NULL AND neighbourhood_group IS NOT NULL\nGROUP BY ALL\nORDER BY construction_year ASC, listings DESC\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Listings by Construction Year\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-query-name=\"construction_year_mix\" data-hide-on-publish=\"true\"></div><div data-type=\"note-filter\" data-filter-name=\"borough_filter\" data-filter-label=\"Borough\" data-control-type=\"dropdown\" data-url-sync=\"true\" data-source-query-name=\"borough_room_datamart\" data-filter-column=\"borough\" data-multi-select=\"true\" data-layout-width=\"1/2\"></div><div data-type=\"note-filter\" data-filter-name=\"room_type_filter\" data-filter-label=\"Room Type\" data-control-type=\"dropdown\" data-url-sync=\"true\" data-source-query-name=\"borough_room_datamart\" data-filter-column=\"room_type\" data-multi-select=\"true\" data-layout-width=\"1/2\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"kpi\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_room_datamart\" data-kpi-config=\"{&quot;title&quot;:&quot;Listings (Known Boroughs)&quot;,&quot;subtitle&quot;:&quot;29 unknown-borough listings excluded from borough shares&quot;,&quot;valueColumn&quot;:&quot;listings&quot;,&quot;valueFormat&quot;:&quot;num0&quot;,&quot;valueAggregation&quot;:&quot;sum&quot;}\" data-layout-width=\"1/3\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"kpi\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_room_datamart\" data-kpi-config=\"{&quot;title&quot;:&quot;Verified-Host Listings&quot;,&quot;subtitle&quot;:&quot;Listings marked host_identity_verified = &#39;verified&#39;&quot;,&quot;valueColumn&quot;:&quot;verified_listings&quot;,&quot;valueFormat&quot;:&quot;num0&quot;,&quot;valueAggregation&quot;:&quot;sum&quot;}\" data-layout-width=\"1/3\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"kpi\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_room_datamart\" data-kpi-config=\"{&quot;title&quot;:&quot;Total Recorded Reviews&quot;,&quot;subtitle&quot;:&quot;Cumulative number_of_reviews across selection&quot;,&quot;valueColumn&quot;:&quot;total_reviews&quot;,&quot;valueFormat&quot;:&quot;num0&quot;,&quot;valueAggregation&quot;:&quot;sum&quot;}\" data-layout-width=\"1/3\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"chart\" data-chart-type=\"stacked-bar\" data-x-axis=\"borough\" data-y-axes=\"[&quot;borough_share&quot;]\" data-chart-title=\"Room-Type Share by Borough (Full Borough Denominator)\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_room_datamart\" data-chart-config=\"{&quot;seriesColumn&quot;:&quot;room_type&quot;,&quot;aggregation&quot;:&quot;sum&quot;,&quot;sortBy&quot;:&quot;metric_desc&quot;,&quot;yFormat&quot;:&quot;pct1&quot;,&quot;xLabel&quot;:&quot;Borough&quot;,&quot;yLabel&quot;:&quot;Share of borough listings&quot;,&quot;showGrid&quot;:true,&quot;showLegend&quot;:true,&quot;legendPosition&quot;:&quot;top&quot;,&quot;palette&quot;:&quot;categorical&quot;}\" data-layout-width=\"1/2\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"chart\" data-chart-type=\"grouped-bar\" data-x-axis=\"borough\" data-y-axes=\"[&quot;listings&quot;]\" data-chart-title=\"Listing Volume by Borough &amp; Room Type\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_room_datamart\" data-chart-config=\"{&quot;seriesColumn&quot;:&quot;room_type&quot;,&quot;aggregation&quot;:&quot;sum&quot;,&quot;sortBy&quot;:&quot;metric_desc&quot;,&quot;yFormat&quot;:&quot;num0&quot;,&quot;xLabel&quot;:&quot;Borough&quot;,&quot;yLabel&quot;:&quot;Listings&quot;,&quot;showGrid&quot;:true,&quot;showLegend&quot;:true,&quot;legendPosition&quot;:&quot;top&quot;,&quot;palette&quot;:&quot;ocean&quot;}\" data-layout-width=\"1/2\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"chart\" data-chart-type=\"horizontal-bar\" data-x-axis=\"borough\" data-y-axes=\"[&quot;avg_availability_days&quot;]\" data-chart-title=\"Mean Valid Calendar Availability by Borough (0–365 Days)\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_summary\" data-chart-config=\"{&quot;aggregation&quot;:&quot;none&quot;,&quot;sortBy&quot;:&quot;metric_asc&quot;,&quot;yFormat&quot;:&quot;num1&quot;,&quot;xLabel&quot;:&quot;Borough&quot;,&quot;yLabel&quot;:&quot;Mean available days&quot;,&quot;showGrid&quot;:true,&quot;showLegend&quot;:false,&quot;palette&quot;:&quot;warm&quot;}\" data-layout-width=\"1/2\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"chart\" data-chart-type=\"area\" data-x-axis=\"construction_year\" data-y-axes=\"[&quot;listings&quot;]\" data-chart-title=\"Listings by Recorded Construction Year (2003–2022)\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"construction_year_mix\" data-chart-config=\"{&quot;seriesColumn&quot;:&quot;borough&quot;,&quot;aggregation&quot;:&quot;sum&quot;,&quot;sortBy&quot;:&quot;x_asc&quot;,&quot;yFormat&quot;:&quot;num0&quot;,&quot;xLabel&quot;:&quot;Construction year&quot;,&quot;yLabel&quot;:&quot;Listings&quot;,&quot;showGrid&quot;:true,&quot;showLegend&quot;:true,&quot;legendPosition&quot;:&quot;top&quot;,&quot;palette&quot;:&quot;categorical&quot;}\" data-layout-width=\"1/2\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Borough × Room-Type Supply Breakdown\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_room_datamart\" data-column-formats=\"{&quot;borough&quot;:{&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;left&quot;},&quot;room_type&quot;:{&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;left&quot;},&quot;listings&quot;:{&quot;format&quot;:&quot;num0&quot;,&quot;contentType&quot;:&quot;bar&quot;,&quot;align&quot;:&quot;right&quot;,&quot;summary&quot;:&quot;sum&quot;},&quot;borough_share&quot;:{&quot;format&quot;:&quot;pct1&quot;,&quot;contentType&quot;:&quot;colorscale&quot;,&quot;align&quot;:&quot;right&quot;},&quot;avg_price&quot;:{&quot;format&quot;:&quot;usd0&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;},&quot;avg_availability_days&quot;:{&quot;format&quot;:&quot;num1&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;},&quot;avg_reviews_per_month&quot;:{&quot;format&quot;:&quot;num2&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;}}\"></div><div data-type=\"toggle\" data-open=\"false\"><p><strong>Engineering Note: Preventing Denominator Distortion &amp; Zero-Count Gaps</strong></p><p>In <code>dashboard/supply.py</code>, borough shares are calculated before filtering by room type and missing combinations (such as hotel rooms in the Bronx and Staten Island) are explicitly reindexed to <code>0</code> via <code>reindex(..., fill_value=0)</code>. In this MemoLab datamart, the DuckDB window function <code>SUM(listings) OVER (PARTITION BY borough)</code> preserves the exact same invariant.</p></div></div><div data-note-tab-panel=\"\" data-tab-title=\"Statistical Comparisons\"><h2>Observational Listing-Setting Comparisons</h2><div data-type=\"callout\" data-icon=\"AlertTriangle\" data-emoji=\"AlertTriangle\"><p><strong>Observational scope (no causal claims): </strong>The bundled dataset lacks booking counts and randomized assignments. Both tests measure unadjusted associations on <code>reviews_per_month</code> (right-skewed: overall mean <code>1.375</code>, median <code>0.740</code>, missing for <code>15,818</code> of <code>102,058</code> listings).</p></div><div data-type=\"sql-cell\" data-source-kind=\"local-duckdb\" data-sql=\"SELECT\n    &#39;Instant booking&#39; AS comparison_group,\n    CASE WHEN instant_bookable THEN &#39;Enabled&#39; ELSE &#39;Disabled&#39; END AS setting_value,\n    COUNT(*) AS eligible_listings,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,\n    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month\nFROM &quot;airbnb_listings&quot;\nWHERE reviews_per_month IS NOT NULL AND instant_bookable IS NOT NULL\nGROUP BY instant_bookable\nUNION ALL\nSELECT\n    &#39;Cancellation policy&#39; AS comparison_group,\n    cancellation_policy AS setting_value,\n    COUNT(*) AS eligible_listings,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,\n    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month\nFROM &quot;airbnb_listings&quot;\nWHERE reviews_per_month IS NOT NULL AND cancellation_policy IS NOT NULL\nGROUP BY cancellation_policy\nORDER BY comparison_group ASC, eligible_listings DESC\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Setting Review Activity Cohorts\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-query-name=\"setting_review_cohorts\" data-hide-on-publish=\"true\"></div><div data-note-layout=\"\" data-layout-preset=\"columns-2\"><div data-note-layout-slot=\"\"><h3>Instant Booking (Welch’s t-Test)</h3><p><strong>Observed difference: </strong><code>+0.007</code> reviews/month (enabled <code>1.379</code> vs. disabled <code>1.372</code>).</p><p><strong>95% CI &amp; p-value: </strong><code>-0.017 to +0.030</code>, <code>p = 0.583</code> (<code>15,915</code> excluded). Because the interval spans zero, there is no statistical evidence of a mean difference.</p></div><div data-note-layout-slot=\"\"><h3>Cancellation Policy (One-Way ANOVA)</h3><p><strong>Largest gap between means: </strong><code>0.026</code> reviews/month (flexible <code>1.386</code>, moderate <code>1.382</code>, strict <code>1.360</code>).</p><p><strong>Omnibus test &amp; gate: </strong><code>F = 1.80</code>, <code>p = 0.165</code> (<code>15,888</code> excluded). Pairwise Tukey HSD tests are gated at <code>α = 0.05</code> and suppressed.</p></div></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"chart\" data-chart-type=\"grouped-bar\" data-x-axis=\"setting_value\" data-y-axes=\"[&quot;mean_reviews_per_month&quot;,&quot;median_reviews_per_month&quot;]\" data-chart-title=\"Mean vs. Median Reviews/Month by Listing Setting\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"setting_review_cohorts\" data-chart-config=\"{&quot;aggregation&quot;:&quot;none&quot;,&quot;sortBy&quot;:&quot;none&quot;,&quot;yFormat&quot;:&quot;num2&quot;,&quot;xLabel&quot;:&quot;Listing setting&quot;,&quot;yLabel&quot;:&quot;Reviews per month&quot;,&quot;showGrid&quot;:true,&quot;showLegend&quot;:true,&quot;legendPosition&quot;:&quot;top&quot;,&quot;palette&quot;:&quot;categorical&quot;}\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Review Activity Cohorts by Listing Setting\" data-show-search=\"false\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"setting_review_cohorts\" data-column-formats=\"{&quot;comparison_group&quot;:{&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;left&quot;},&quot;setting_value&quot;:{&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;left&quot;},&quot;eligible_listings&quot;:{&quot;format&quot;:&quot;num0&quot;,&quot;contentType&quot;:&quot;bar&quot;,&quot;align&quot;:&quot;right&quot;},&quot;mean_reviews_per_month&quot;:{&quot;format&quot;:&quot;num3&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;},&quot;median_reviews_per_month&quot;:{&quot;format&quot;:&quot;num3&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;},&quot;stddev_reviews_per_month&quot;:{&quot;format&quot;:&quot;num3&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;}}\"></div><div data-type=\"python-cell\" data-code=\"import pandas as pd\nfrom scipy import stats\n\nreviews = await note.asql(&quot;&quot;&quot;\n    SELECT reviews_per_month, instant_bookable, cancellation_policy\n    FROM &quot;airbnb_listings&quot;\n    WHERE reviews_per_month IS NOT NULL\n&quot;&quot;&quot;)\nfor col in (&quot;reviews_per_month&quot;, &quot;instant_bookable&quot;, &quot;cancellation_policy&quot;):\n    if reviews[col].dtype == &quot;object&quot;:\n        reviews[col] = [None if type(v).__name__ == &quot;JsNull&quot; else v for v in reviews[col]]\nreviews[&quot;reviews_per_month&quot;] = pd.to_numeric(reviews[&quot;reviews_per_month&quot;], errors=&quot;coerce&quot;)\nreviews = reviews.dropna(subset=[&quot;reviews_per_month&quot;])\n\n# 1. Instant booking: two-sided Welch&#39;s t-test (mirrors listing_analysis.py)\ninstant = reviews.dropna(subset=[&quot;instant_bookable&quot;])\nenabled = instant.loc[instant[&quot;instant_bookable&quot;] == True, &quot;reviews_per_month&quot;]\ndisabled = instant.loc[instant[&quot;instant_bookable&quot;] == False, &quot;reviews_per_month&quot;]\nwelch = stats.ttest_ind(enabled, disabled, equal_var=False)\nci = welch.confidence_interval()\n\n# 2. Cancellation policy: one-way ANOVA, Tukey HSD gated at alpha = 0.05\npolicies = reviews.dropna(subset=[&quot;cancellation_policy&quot;])\npolicy_means = policies.groupby(&quot;cancellation_policy&quot;)[&quot;reviews_per_month&quot;].mean()\nsamples = [g[&quot;reviews_per_month&quot;].to_numpy() for _, g in policies.groupby(&quot;cancellation_policy&quot;)]\nanova = stats.f_oneway(*samples)\n\npd.DataFrame([\n    {\n        &quot;Comparison&quot;: &quot;Instant booking (Welch t-test)&quot;,\n        &quot;Eligible_Listings&quot;: len(instant),\n        &quot;Observed_Effect&quot;: f&quot;{enabled.mean() - disabled.mean():+.4f} reviews/mo&quot;,\n        &quot;Test_Statistic&quot;: f&quot;t = {welch.statistic:.3f}&quot;,\n        &quot;P_Value&quot;: round(float(welch.pvalue), 4),\n        &quot;Gate_Decision&quot;: f&quot;95% CI [{ci.low:+.3f}, {ci.high:+.3f}] spans 0&quot;,\n    },\n    {\n        &quot;Comparison&quot;: &quot;Cancellation policy (One-way ANOVA)&quot;,\n        &quot;Eligible_Listings&quot;: len(policies),\n        &quot;Observed_Effect&quot;: f&quot;{policy_means.max() - policy_means.min():.4f} max gap&quot;,\n        &quot;Test_Statistic&quot;: f&quot;F = {anova.statistic:.3f}&quot;,\n        &quot;P_Value&quot;: round(float(anova.pvalue), 4),\n        &quot;Gate_Decision&quot;: &quot;p &gt;= 0.05; Tukey HSD suppressed&quot;,\n    },\n])\" data-stdout=\"\" data-stderr=\"\" data-images=\"[]\" data-cell-title=\"Reproduce Welch&#39;s t-Test &amp; One-Way ANOVA in Pyodide WASM\" data-packages=\"[&quot;pandas&quot;,&quot;scipy&quot;]\"></div></div><div data-note-tab-panel=\"\" data-tab-title=\"Architecture &amp; Data Pipeline\"><h2>End-to-End Architecture &amp; Data Quality Contract</h2><div data-note-layout=\"\" data-layout-preset=\"columns-2\"><div data-note-layout-slot=\"\"><h3>Single-Source Cleaning Flow</h3><ol><li><p><code>Airbnb_Open_Data.csv</code> (102,599 rows) is loaded by <code>clean_listings()</code> in <code>prepare_data.py</code>.</p></li><li><p>Exact duplicates are dropped (541 rows), primary-key uniqueness on <code>id</code> is asserted, and borough typos (<code>manhatan</code>, <code>brookln</code>) are normalized.</p></li><li><p>The pipeline writes <code>airbnb_data</code> + <code>data_quality</code> into <code>airbnb.db</code>, shared by both <code>data_preparation.ipynb</code> and <code>data_dashboard_and_abtest.py</code>.</p></li></ol></div><div data-note-layout-slot=\"\"><h3>Atomic Write &amp; Cache Safety</h3><ul><li><p><strong>Atomic database swap: </strong>Builds inside <code>TemporaryDirectory</code> and replaces the live file via <code>Path.replace()</code> so bad CSVs cannot corrupt <code>airbnb.db</code>.</p></li><li><p><strong>Cache invalidation: </strong>Streamlit’s <code>@st.cache_data</code> keys on <code>st_mtime_ns</code> and validates <code>data_version == 1</code>.</p></li><li><p><strong>Distinct-host denominator: </strong><code>verified_host_share()</code> deduplicates <code>host_id</code> before dividing, preventing multi-listing hosts from inflating verification rates.</p></li></ul></div></div><table><tbody><tr><th colspan=\"3\"><p>Codebase Layer &amp; Module Inventory</p></th></tr><tr><th><p>Layer</p></th><th><p>Key Files</p></th><th><p>Responsibility</p></th></tr><tr><td><p><strong>Data preparation</strong></p></td><td><p><code>prepare_data.py</code></p></td><td><p>Deduplication, ID validation, typo &amp; currency cleaning, range masking, atomic DuckDB build</p></td></tr><tr><td><p><strong>Statistical core</strong></p></td><td><p><code>listing_analysis.py</code></p></td><td><p>Borough room-mix shares, distinct verified-host share, Welch’s t-test, one-way ANOVA + gated Tukey HSD</p></td></tr><tr><td><p><strong>Dashboard entry</strong></p></td><td><p><code>data_dashboard_and_abtest.py</code></p></td><td><p>Read-only DuckDB loader with mtime cache invalidation and four-tab Streamlit layout</p></td></tr><tr><td><p><strong>Dashboard views</strong></p></td><td><p><code>dashboard/supply.py, reviews.py, details.py, charts.py, styles.css</code></p></td><td><p>Interactive borough/room filters, review cohort tables, host ratings &amp; availability charts, methods</p></td></tr><tr><td><p><strong>Exploratory notebook</strong></p></td><td><p><code>data_preparation.ipynb</code></p></td><td><p>DuckDB SQL room-mix query, quality audit inspection, and numeric field summaries</p></td></tr><tr><td><p><strong>Test suite</strong></p></td><td><p><code>tests/test_prepare_data.py, test_analysis.py, test_dashboard.py</code></p></td><td><p>7 regression and Streamlit AppTest checks covering edge cases and statistical directions</p></td></tr></tbody></table><div data-type=\"sql-cell\" data-source-kind=\"local-duckdb\" data-sql=\"SELECT\n    check_order,\n    check_name,\n    record_count,\n    handling\nFROM &quot;airbnb_quality_audit&quot;\nORDER BY check_order ASC\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Data Quality Audit\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-query-name=\"quality_audit_view\" data-hide-on-publish=\"true\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Data Quality Audit of Bundled CSV (data_quality)\" data-show-search=\"false\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"quality_audit_view\" data-column-formats=\"{&quot;check_order&quot;:{&quot;format&quot;:&quot;num0&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;},&quot;check_name&quot;:{&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;left&quot;},&quot;record_count&quot;:{&quot;format&quot;:&quot;num0&quot;,&quot;contentType&quot;:&quot;bar&quot;,&quot;align&quot;:&quot;right&quot;},&quot;handling&quot;:{&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;left&quot;}}\"></div><div data-type=\"toggle\" data-open=\"false\"><p><strong>Cleaning Rules &amp; 26-Column Schema Summary</strong></p><ul><li><p><strong>Column normalization: </strong>Lowercase snake_case; drops source <code>license</code> column; parses <code>price</code> ($50–$1,200) and <code>service_fee</code> ($10–$240) to numeric.</p></li><li><p><strong>Range masking: </strong>Masks <code>availability_365</code> outside <code>0–365</code> (3,185 rows) to <code>NULL</code> while preserving <code>availability_invalid = TRUE</code>; masks <code>minimum_nights &lt; 1</code> (13 rows) to <code>NULL</code>.</p></li><li><p><strong>Host &amp; rating context: </strong>Mean 5-point rating is <code>3.29</code> (verified, <code>n = 50,687</code>) vs. <code>3.27</code> (unconfirmed, <code>n = 50,777</code>).</p></li></ul></div></div><div data-note-tab-panel=\"\" data-tab-title=\"Verification &amp; Reproducibility\"><h2>Automated Checks &amp; Local Reproduction</h2><ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><div><p><strong>Data preparation tests (3 checks): </strong>Exact deduplication, invalid availability/minimum-night masking, atomic rollback on conflicting IDs, and full-borough share denominators.</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><div><p><strong>Statistical analysis tests (3 checks): </strong>Distinct-host verification share, Welch CI sign/direction, and Tukey HSD significant vs. non-significant branches.</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><div><p><strong>Dashboard AppTest (1 check): </strong>Zero-count borough handling under room-type filtering and empty-selection state.</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><div><p><strong>Database build verification: </strong>102,058 unique listings prepared from 102,599 source rows (541 duplicates removed, 3,185 invalid availability values flagged).</p></div></li></ul><div data-type=\"toggle\" data-open=\"false\"><p><strong>Local Setup &amp; CLI Commands (Python 3.13)</strong></p><pre><code class=\"language-bash\">python3.13 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements.txt\npython prepare_data.py\npython -m unittest discover -s tests -v\npython -m streamlit run data_dashboard_and_abtest.py</code></pre></div><div data-type=\"toggle\" data-open=\"false\"><p><strong>Known Limitations &amp; Analytical Caveats</strong></p><ul><li><p><strong>Unspecified collection date: </strong>Findings apply strictly to the bundled <a href=\"https://www.kaggle.com/datasets/arianazmoudeh/airbnbopendata\" target=\"_blank\" rel=\"noopener noreferrer\">Kaggle Airbnb Open Data</a> snapshot.</p></li><li><p><strong>Unadjusted observational groups: </strong>Welch’s t-test and one-way ANOVA do not control for borough, room type, price, or host tenure.</p></li><li><p><strong>Right-skewed &amp; partially missing reviews: </strong><code>reviews_per_month</code> has mean <code>1.375</code> vs. median <code>0.740</code> and is missing for <code>15.5%</code> of listings.</p></li><li><p><strong>Ambiguous calendar availability: </strong><code>availability_365</code> conflates guest bookings with host calendar blocks and is reported descriptively.</p></li></ul></div></div></div>","fullMarkdown":"---\ntitle: \"NYC Airbnb Supply Explorer\"\n---\n\n# NYC Airbnb Supply Explorer\n\n# NYC Airbnb Supply Explorer — Portfolio Case Study & Live BI\n\nAn end-to-end DuckDB data pipeline, statistical analysis core, and interactive Streamlit dashboard comparing short-term rental inventory across New York City’s five boroughs and evaluating listing settings against review activity.\n\n> [!TIP]\n> **Stage datasets first for live SQL & Python: **Drag `datasets/airbnb_listings.parquet` (102,058 cleaned listings) and `datasets/airbnb_quality_audit.csv` onto your MemoLab page and click **Import for analysis**, then click **Run All** to activate all KPIs, filters, BI charts, and Pyodide statistical tests.\n\n### Headline Supply Divergence\n\nAcross **102,058** cleaned listings (**102,057** distinct hosts), **60.5%** of Manhattan listings are entire homes or apartments (`26,331 / 43,558`), whereas **58.4%** of Queens listings are private rooms (`7,712 / 13,197`). Observational tests on `reviews_per_month` show null differences for instant booking (`p = 0.583`) and cancellation policy (`p = 0.165`).\n\n### Reproducible ETL Contract\n\nA single `clean_listings()` function powers both the exploratory notebook and an atomic `TemporaryDirectory` DuckDB build, isolating corrupt CSVs and preserving a `data_quality` audit row.\n\n### Verified Stack & Snapshot\n\nPython 3.13, DuckDB 2.0, pandas 3.1, SciPy 1.18, statsmodels 0.15, Plotly 7.2, and Streamlit 1.67 — verified by **7/7 passing** `unittest` checks on `102,599` source rows.\n\n> [!NOTE]\n> MemoLab SQL Cell (`dataset_overview`)\n\n```sql\nSELECT\n    COUNT(*) AS unique_listings,\n    COUNT(DISTINCT host_id) AS distinct_hosts,\n    ROUND(\n        COUNT(DISTINCT CASE WHEN host_identity_verified = 'verified' THEN host_id END) * 1.0\n        / NULLIF(COUNT(DISTINCT host_id), 0),\n        4\n    ) AS verified_host_share,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(AVG(availability_365), 1) AS mean_availability_days\nFROM \"airbnb_listings\"\n```\n\n> [!NOTE]\n> MemoLab KPI Card (Unique Cleaned Listings) from `dataset_overview`\n\n> [!NOTE]\n> MemoLab KPI Card (Verified Hosts Share) from `dataset_overview`\n\n> [!NOTE]\n> MemoLab KPI Card (Mean Reviews / Month) from `dataset_overview`\n\n### Supply & Interactive BI\n\n## Interactive Borough & Room-Type Supply Explorer\n\nFilter by borough or room type below to slice the reactive BI grid. Following `dashboard/supply.py`, `borough_share` always uses **all listings in that borough** as its denominator so filtering to *Private room* keeps Queens at **58.4%** rather than an inflated 100%.\n\n> [!NOTE]\n> MemoLab SQL Cell (`borough_room_datamart`)\n\n```sql\nSELECT\n    neighbourhood_group AS borough,\n    room_type,\n    COUNT(*) AS listings,\n    COUNT(CASE WHEN host_identity_verified = 'verified' THEN 1 END) AS verified_listings,\n    SUM(COALESCE(number_of_reviews, 0)) AS total_reviews,\n    SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group) AS borough_total,\n    ROUND(COUNT(*) * 1.0 / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group), 0), 4) AS borough_share,\n    ROUND(AVG(price), 2) AS avg_price,\n    ROUND(AVG(availability_365), 1) AS avg_availability_days,\n    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month\nFROM \"airbnb_listings\"\nWHERE neighbourhood_group IS NOT NULL\nGROUP BY neighbourhood_group, room_type\nORDER BY borough_total DESC, listings DESC\n```\n\n> [!NOTE]\n> MemoLab SQL Cell (`borough_summary`)\n\n```sql\nSELECT\n    neighbourhood_group AS borough,\n    COUNT(*) AS listings,\n    COUNT(DISTINCT host_id) AS distinct_hosts,\n    ROUND(\n        COUNT(DISTINCT CASE WHEN host_identity_verified = 'verified' THEN host_id END) * 1.0\n        / NULLIF(COUNT(DISTINCT host_id), 0),\n        4\n    ) AS verified_host_share,\n    ROUND(AVG(price), 2) AS avg_price,\n    ROUND(QUANTILE_CONT(price, 0.5), 2) AS median_price,\n    ROUND(AVG(availability_365), 1) AS avg_availability_days,\n    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month,\n    ROUND(AVG(review_rate_number), 2) AS avg_rating\nFROM \"airbnb_listings\"\nWHERE neighbourhood_group IS NOT NULL\nGROUP BY ALL\nORDER BY avg_availability_days ASC\n```\n\n> [!NOTE]\n> MemoLab SQL Cell (`construction_year_mix`)\n\n```sql\nSELECT\n    CAST(construction_year AS INTEGER) AS construction_year,\n    neighbourhood_group AS borough,\n    room_type,\n    COUNT(*) AS listings,\n    ROUND(AVG(price), 2) AS avg_price\nFROM \"airbnb_listings\"\nWHERE construction_year IS NOT NULL AND neighbourhood_group IS NOT NULL\nGROUP BY ALL\nORDER BY construction_year ASC, listings DESC\n```\n\n> [!NOTE]\n> MemoLab Page Filter (`dropdown`): **Borough** on `borough_room_datamart.borough`\n\n> [!NOTE]\n> MemoLab Page Filter (`dropdown`): **Room Type** on `borough_room_datamart.room_type`\n\n> [!NOTE]\n> MemoLab KPI Card (Listings (Known Boroughs)) from `borough_room_datamart`\n\n> [!NOTE]\n> MemoLab KPI Card (Verified-Host Listings) from `borough_room_datamart`\n\n> [!NOTE]\n> MemoLab KPI Card (Total Recorded Reviews) from `borough_room_datamart`\n\n> [!NOTE]\n> MemoLab Chart (stacked-bar): Room-Type Share by Borough (Full Borough Denominator) from `borough_room_datamart`\n\n> [!NOTE]\n> MemoLab Chart (grouped-bar): Listing Volume by Borough & Room Type from `borough_room_datamart`\n\n> [!NOTE]\n> MemoLab Chart (horizontal-bar): Mean Valid Calendar Availability by Borough (0–365 Days) from `borough_summary`\n\n> [!NOTE]\n> MemoLab Chart (area): Listings by Recorded Construction Year (2003–2022) from `construction_year_mix`\n\n> [!NOTE]\n> MemoLab SQL Cell (`borough_room_datamart`)\n\n<details>\n<summary>**Engineering Note: Preventing Denominator Distortion & Zero-Count Gaps**</summary>\n\nIn `dashboard/supply.py`, borough shares are calculated before filtering by room type and missing combinations (such as hotel rooms in the Bronx and Staten Island) are explicitly reindexed to `0` via `reindex(..., fill_value=0)`. In this MemoLab datamart, the DuckDB window function `SUM(listings) OVER (PARTITION BY borough)` preserves the exact same invariant.\n\n</details>\n\n### Statistical Comparisons\n\n## Observational Listing-Setting Comparisons\n\n> [!WARNING]\n> **Observational scope (no causal claims): **The bundled dataset lacks booking counts and randomized assignments. Both tests measure unadjusted associations on `reviews_per_month` (right-skewed: overall mean `1.375`, median `0.740`, missing for `15,818` of `102,058` listings).\n\n> [!NOTE]\n> MemoLab SQL Cell (`setting_review_cohorts`)\n\n```sql\nSELECT\n    'Instant booking' AS comparison_group,\n    CASE WHEN instant_bookable THEN 'Enabled' ELSE 'Disabled' END AS setting_value,\n    COUNT(*) AS eligible_listings,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,\n    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month\nFROM \"airbnb_listings\"\nWHERE reviews_per_month IS NOT NULL AND instant_bookable IS NOT NULL\nGROUP BY instant_bookable\nUNION ALL\nSELECT\n    'Cancellation policy' AS comparison_group,\n    cancellation_policy AS setting_value,\n    COUNT(*) AS eligible_listings,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,\n    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month\nFROM \"airbnb_listings\"\nWHERE reviews_per_month IS NOT NULL AND cancellation_policy IS NOT NULL\nGROUP BY cancellation_policy\nORDER BY comparison_group ASC, eligible_listings DESC\n```\n\n### Instant Booking (Welch’s t-Test)\n\n**Observed difference: **`+0.007` reviews/month (enabled `1.379` vs. disabled `1.372`).\n\n**95% CI & p-value: **`-0.017 to +0.030`, `p = 0.583` (`15,915` excluded). Because the interval spans zero, there is no statistical evidence of a mean difference.\n\n### Cancellation Policy (One-Way ANOVA)\n\n**Largest gap between means: **`0.026` reviews/month (flexible `1.386`, moderate `1.382`, strict `1.360`).\n\n**Omnibus test & gate: **`F = 1.80`, `p = 0.165` (`15,888` excluded). Pairwise Tukey HSD tests are gated at `α = 0.05` and suppressed.\n\n> [!NOTE]\n> MemoLab Chart (grouped-bar): Mean vs. Median Reviews/Month by Listing Setting from `setting_review_cohorts`\n\n> [!NOTE]\n> MemoLab SQL Cell (`setting_review_cohorts`)\n\n> [!NOTE]\n> MemoLab Python Cell (Pyodide): **Reproduce Welch's t-Test & One-Way ANOVA in Pyodide WASM**\n\n```python\nimport pandas as pd\nfrom scipy import stats\n\nreviews = await note.asql(\"\"\"\n    SELECT reviews_per_month, instant_bookable, cancellation_policy\n    FROM \"airbnb_listings\"\n    WHERE reviews_per_month IS NOT NULL\n\"\"\")\nfor col in (\"reviews_per_month\", \"instant_bookable\", \"cancellation_policy\"):\n    if reviews[col].dtype == \"object\":\n        reviews[col] = [None if type(v).__name__ == \"JsNull\" else v for v in reviews[col]]\nreviews[\"reviews_per_month\"] = pd.to_numeric(reviews[\"reviews_per_month\"], errors=\"coerce\")\nreviews = reviews.dropna(subset=[\"reviews_per_month\"])\n\n# 1. Instant booking: two-sided Welch's t-test (mirrors listing_analysis.py)\ninstant = reviews.dropna(subset=[\"instant_bookable\"])\nenabled = instant.loc[instant[\"instant_bookable\"] == True, \"reviews_per_month\"]\ndisabled = instant.loc[instant[\"instant_bookable\"] == False, \"reviews_per_month\"]\nwelch = stats.ttest_ind(enabled, disabled, equal_var=False)\nci = welch.confidence_interval()\n\n# 2. Cancellation policy: one-way ANOVA, Tukey HSD gated at alpha = 0.05\npolicies = reviews.dropna(subset=[\"cancellation_policy\"])\npolicy_means = policies.groupby(\"cancellation_policy\")[\"reviews_per_month\"].mean()\nsamples = [g[\"reviews_per_month\"].to_numpy() for _, g in policies.groupby(\"cancellation_policy\")]\nanova = stats.f_oneway(*samples)\n\npd.DataFrame([\n    {\n        \"Comparison\": \"Instant booking (Welch t-test)\",\n        \"Eligible_Listings\": len(instant),\n        \"Observed_Effect\": f\"{enabled.mean() - disabled.mean():+.4f} reviews/mo\",\n        \"Test_Statistic\": f\"t = {welch.statistic:.3f}\",\n        \"P_Value\": round(float(welch.pvalue), 4),\n        \"Gate_Decision\": f\"95% CI [{ci.low:+.3f}, {ci.high:+.3f}] spans 0\",\n    },\n    {\n        \"Comparison\": \"Cancellation policy (One-way ANOVA)\",\n        \"Eligible_Listings\": len(policies),\n        \"Observed_Effect\": f\"{policy_means.max() - policy_means.min():.4f} max gap\",\n        \"Test_Statistic\": f\"F = {anova.statistic:.3f}\",\n        \"P_Value\": round(float(anova.pvalue), 4),\n        \"Gate_Decision\": \"p >= 0.05; Tukey HSD suppressed\",\n    },\n])\n```\n\n### Architecture & Data Pipeline\n\n## End-to-End Architecture & Data Quality Contract\n\n### Single-Source Cleaning Flow\n\n1. `Airbnb_Open_Data.csv` (102,599 rows) is loaded by `clean_listings()` in `prepare_data.py`.\n2. Exact duplicates are dropped (541 rows), primary-key uniqueness on `id` is asserted, and borough typos (`manhatan`, `brookln`) are normalized.\n3. The pipeline writes `airbnb_data` + `data_quality` into `airbnb.db`, shared by both `data_preparation.ipynb` and `data_dashboard_and_abtest.py`.\n\n### Atomic Write & Cache Safety\n\n- **Atomic database swap: **Builds inside `TemporaryDirectory` and replaces the live file via `Path.replace()` so bad CSVs cannot corrupt `airbnb.db`.\n- **Cache invalidation: **Streamlit’s `@st.cache_data` keys on `st_mtime_ns` and validates `data_version == 1`.\n- **Distinct-host denominator: **`verified_host_share()` deduplicates `host_id` before dividing, preventing multi-listing hosts from inflating verification rates.\n\n| Codebase Layer & Module Inventory |  |  |\n| --- | --- | --- |\n| Layer | Key Files | Responsibility |\n| **Data preparation** | `prepare_data.py` | Deduplication, ID validation, typo & currency cleaning, range masking, atomic DuckDB build |\n| **Statistical core** | `listing_analysis.py` | Borough room-mix shares, distinct verified-host share, Welch’s t-test, one-way ANOVA + gated Tukey HSD |\n| **Dashboard entry** | `data_dashboard_and_abtest.py` | Read-only DuckDB loader with mtime cache invalidation and four-tab Streamlit layout |\n| **Dashboard views** | `dashboard/supply.py, reviews.py, details.py, charts.py, styles.css` | Interactive borough/room filters, review cohort tables, host ratings & availability charts, methods |\n| **Exploratory notebook** | `data_preparation.ipynb` | DuckDB SQL room-mix query, quality audit inspection, and numeric field summaries |\n| **Test suite** | `tests/test_prepare_data.py, test_analysis.py, test_dashboard.py` | 7 regression and Streamlit AppTest checks covering edge cases and statistical directions |\n\n> [!NOTE]\n> MemoLab SQL Cell (`quality_audit_view`)\n\n```sql\nSELECT\n    check_order,\n    check_name,\n    record_count,\n    handling\nFROM \"airbnb_quality_audit\"\nORDER BY check_order ASC\n```\n\n> [!NOTE]\n> MemoLab SQL Cell (`quality_audit_view`)\n\n<details>\n<summary>**Cleaning Rules & 26-Column Schema Summary**</summary>\n\n- **Column normalization: **Lowercase snake_case; drops source `license` column; parses `price` ($50–$1,200) and `service_fee` ($10–$240) to numeric.\n- **Range masking: **Masks `availability_365` outside `0–365` (3,185 rows) to `NULL` while preserving `availability_invalid = TRUE`; masks `minimum_nights < 1` (13 rows) to `NULL`.\n- **Host & rating context: **Mean 5-point rating is `3.29` (verified, `n = 50,687`) vs. `3.27` (unconfirmed, `n = 50,777`).\n\n</details>\n\n### Verification & Reproducibility\n\n## Automated Checks & Local Reproduction\n\n- [x] **Data preparation tests (3 checks): **Exact deduplication, invalid availability/minimum-night masking, atomic rollback on conflicting IDs, and full-borough share denominators.\n- [x] **Statistical analysis tests (3 checks): **Distinct-host verification share, Welch CI sign/direction, and Tukey HSD significant vs. non-significant branches.\n- [x] **Dashboard AppTest (1 check): **Zero-count borough handling under room-type filtering and empty-selection state.\n- [x] **Database build verification: **102,058 unique listings prepared from 102,599 source rows (541 duplicates removed, 3,185 invalid availability values flagged).\n\n<details>\n<summary>**Local Setup & CLI Commands (Python 3.13)**</summary>\n\n```bash\npython3.13 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements.txt\npython prepare_data.py\npython -m unittest discover -s tests -v\npython -m streamlit run data_dashboard_and_abtest.py\n```\n\n</details>\n\n<details>\n<summary>**Known Limitations & Analytical Caveats**</summary>\n\n- **Unspecified collection date: **Findings apply strictly to the bundled [Kaggle Airbnb Open Data](https://www.kaggle.com/datasets/arianazmoudeh/airbnbopendata) snapshot.\n- **Unadjusted observational groups: **Welch’s t-test and one-way ANOVA do not control for borough, room type, price, or host tenure.\n- **Right-skewed & partially missing reviews: **`reviews_per_month` has mean `1.375` vs. median `0.740` and is missing for `15.5%` of listings.\n- **Ambiguous calendar availability: **`availability_365` conflates guest bookings with host calendar blocks and is reported descriptively.\n\n</details>\n","sections":[{"title":"Introduction","html":"<h1>NYC Airbnb Supply Explorer — Portfolio Case Study &amp; Live BI</h1><p><span style=\"color: #475569; font-family: &#39;Inter&#39;, sans-serif; font-size: 16px\">An end-to-end DuckDB data pipeline, statistical analysis core, and interactive Streamlit dashboard comparing short-term rental inventory across New York City’s five boroughs and evaluating listing settings against review activity.</span></p><div data-type=\"callout\" data-icon=\"Database\" data-emoji=\"Database\"><p><strong>Stage datasets first for live SQL &amp; Python: </strong>Drag <code>datasets/airbnb_listings.parquet</code> (102,058 cleaned listings) and <code>datasets/airbnb_quality_audit.csv</code> onto your MemoLab page and click <strong>Import for analysis</strong>, then click <strong>Run All</strong> to activate all KPIs, filters, BI charts, and Pyodide statistical tests.</p></div><div data-note-layout=\"\" data-layout-preset=\"bento\"><div data-note-layout-slot=\"\"><h3>Headline Supply Divergence</h3><p>Across <strong>102,058</strong> cleaned listings (<strong>102,057</strong> distinct hosts), <strong>60.5%</strong> of Manhattan listings are entire homes or apartments (<code>26,331 / 43,558</code>), whereas <strong>58.4%</strong> of Queens listings are private rooms (<code>7,712 / 13,197</code>). Observational tests on <code>reviews_per_month</code> show null differences for instant booking (<code>p = 0.583</code>) and cancellation policy (<code>p = 0.165</code>).</p></div><div data-note-layout-slot=\"\"><h3>Reproducible ETL Contract</h3><p>A single <code>clean_listings()</code> function powers both the exploratory notebook and an atomic <code>TemporaryDirectory</code> DuckDB build, isolating corrupt CSVs and preserving a <code>data_quality</code> audit row.</p></div><div data-note-layout-slot=\"\"><h3>Verified Stack &amp; Snapshot</h3><p>Python 3.13, DuckDB 2.0, pandas 3.1, SciPy 1.18, statsmodels 0.15, Plotly 7.2, and Streamlit 1.67 — verified by <strong>7/7 passing</strong> <code>unittest</code> checks on <code>102,599</code> source rows.</p></div></div><div data-type=\"sql-cell\" data-source-kind=\"local-duckdb\" data-sql=\"SELECT\n    COUNT(*) AS unique_listings,\n    COUNT(DISTINCT host_id) AS distinct_hosts,\n    ROUND(\n        COUNT(DISTINCT CASE WHEN host_identity_verified = &#39;verified&#39; THEN host_id END) * 1.0\n        / NULLIF(COUNT(DISTINCT host_id), 0),\n        4\n    ) AS verified_host_share,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(AVG(availability_365), 1) AS mean_availability_days\nFROM &quot;airbnb_listings&quot;\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Dataset Overview Metrics\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-query-name=\"dataset_overview\" data-hide-on-publish=\"true\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"kpi\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"dataset_overview\" data-kpi-config=\"{&quot;title&quot;:&quot;Unique Cleaned Listings&quot;,&quot;subtitle&quot;:&quot;From 102,599 source rows (541 duplicates removed)&quot;,&quot;valueColumn&quot;:&quot;unique_listings&quot;,&quot;valueFormat&quot;:&quot;num0&quot;,&quot;valueAggregation&quot;:&quot;first&quot;}\" data-layout-width=\"1/3\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"kpi\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"dataset_overview\" data-kpi-config=\"{&quot;title&quot;:&quot;Verified Hosts Share&quot;,&quot;subtitle&quot;:&quot;Distinct verified hosts across 102,057 hosts&quot;,&quot;valueColumn&quot;:&quot;verified_host_share&quot;,&quot;valueFormat&quot;:&quot;pct1&quot;,&quot;valueAggregation&quot;:&quot;first&quot;}\" data-layout-width=\"1/3\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"kpi\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"dataset_overview\" data-kpi-config=\"{&quot;title&quot;:&quot;Mean Reviews / Month&quot;,&quot;subtitle&quot;:&quot;n = 86,240 recorded (median 0.740)&quot;,&quot;valueColumn&quot;:&quot;mean_reviews_per_month&quot;,&quot;valueFormat&quot;:&quot;num2&quot;,&quot;valueAggregation&quot;:&quot;first&quot;}\" data-layout-width=\"1/3\"></div><div data-note-tabs=\"\"><div data-note-tab-panel=\"\" data-tab-title=\"Supply &amp; Interactive BI\"><h2>Interactive Borough &amp; Room-Type Supply Explorer</h2><p>Filter by borough or room type below to slice the reactive BI grid. Following <code>dashboard/supply.py</code>, <code>borough_share</code> always uses <strong>all listings in that borough</strong> as its denominator so filtering to <em>Private room</em> keeps Queens at <strong>58.4%</strong> rather than an inflated 100%.</p><div data-type=\"sql-cell\" data-source-kind=\"local-duckdb\" data-sql=\"SELECT\n    neighbourhood_group AS borough,\n    room_type,\n    COUNT(*) AS listings,\n    COUNT(CASE WHEN host_identity_verified = &#39;verified&#39; THEN 1 END) AS verified_listings,\n    SUM(COALESCE(number_of_reviews, 0)) AS total_reviews,\n    SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group) AS borough_total,\n    ROUND(COUNT(*) * 1.0 / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group), 0), 4) AS borough_share,\n    ROUND(AVG(price), 2) AS avg_price,\n    ROUND(AVG(availability_365), 1) AS avg_availability_days,\n    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month\nFROM &quot;airbnb_listings&quot;\nWHERE neighbourhood_group IS NOT NULL\nGROUP BY neighbourhood_group, room_type\nORDER BY borough_total DESC, listings DESC\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Borough × Room Type Datamart\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-query-name=\"borough_room_datamart\" data-hide-on-publish=\"true\"></div><div data-type=\"sql-cell\" data-source-kind=\"local-duckdb\" data-sql=\"SELECT\n    neighbourhood_group AS borough,\n    COUNT(*) AS listings,\n    COUNT(DISTINCT host_id) AS distinct_hosts,\n    ROUND(\n        COUNT(DISTINCT CASE WHEN host_identity_verified = &#39;verified&#39; THEN host_id END) * 1.0\n        / NULLIF(COUNT(DISTINCT host_id), 0),\n        4\n    ) AS verified_host_share,\n    ROUND(AVG(price), 2) AS avg_price,\n    ROUND(QUANTILE_CONT(price, 0.5), 2) AS median_price,\n    ROUND(AVG(availability_365), 1) AS avg_availability_days,\n    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month,\n    ROUND(AVG(review_rate_number), 2) AS avg_rating\nFROM &quot;airbnb_listings&quot;\nWHERE neighbourhood_group IS NOT NULL\nGROUP BY ALL\nORDER BY avg_availability_days ASC\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Borough Availability &amp; Rating Summary\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-query-name=\"borough_summary\" data-hide-on-publish=\"true\"></div><div data-type=\"sql-cell\" data-source-kind=\"local-duckdb\" data-sql=\"SELECT\n    CAST(construction_year AS INTEGER) AS construction_year,\n    neighbourhood_group AS borough,\n    room_type,\n    COUNT(*) AS listings,\n    ROUND(AVG(price), 2) AS avg_price\nFROM &quot;airbnb_listings&quot;\nWHERE construction_year IS NOT NULL AND neighbourhood_group IS NOT NULL\nGROUP BY ALL\nORDER BY construction_year ASC, listings DESC\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Listings by Construction Year\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-query-name=\"construction_year_mix\" data-hide-on-publish=\"true\"></div><div data-type=\"note-filter\" data-filter-name=\"borough_filter\" data-filter-label=\"Borough\" data-control-type=\"dropdown\" data-url-sync=\"true\" data-source-query-name=\"borough_room_datamart\" data-filter-column=\"borough\" data-multi-select=\"true\" data-layout-width=\"1/2\"></div><div data-type=\"note-filter\" data-filter-name=\"room_type_filter\" data-filter-label=\"Room Type\" data-control-type=\"dropdown\" data-url-sync=\"true\" data-source-query-name=\"borough_room_datamart\" data-filter-column=\"room_type\" data-multi-select=\"true\" data-layout-width=\"1/2\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"kpi\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_room_datamart\" data-kpi-config=\"{&quot;title&quot;:&quot;Listings (Known Boroughs)&quot;,&quot;subtitle&quot;:&quot;29 unknown-borough listings excluded from borough shares&quot;,&quot;valueColumn&quot;:&quot;listings&quot;,&quot;valueFormat&quot;:&quot;num0&quot;,&quot;valueAggregation&quot;:&quot;sum&quot;}\" data-layout-width=\"1/3\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"kpi\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_room_datamart\" data-kpi-config=\"{&quot;title&quot;:&quot;Verified-Host Listings&quot;,&quot;subtitle&quot;:&quot;Listings marked host_identity_verified = &#39;verified&#39;&quot;,&quot;valueColumn&quot;:&quot;verified_listings&quot;,&quot;valueFormat&quot;:&quot;num0&quot;,&quot;valueAggregation&quot;:&quot;sum&quot;}\" data-layout-width=\"1/3\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"kpi\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_room_datamart\" data-kpi-config=\"{&quot;title&quot;:&quot;Total Recorded Reviews&quot;,&quot;subtitle&quot;:&quot;Cumulative number_of_reviews across selection&quot;,&quot;valueColumn&quot;:&quot;total_reviews&quot;,&quot;valueFormat&quot;:&quot;num0&quot;,&quot;valueAggregation&quot;:&quot;sum&quot;}\" data-layout-width=\"1/3\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"chart\" data-chart-type=\"stacked-bar\" data-x-axis=\"borough\" data-y-axes=\"[&quot;borough_share&quot;]\" data-chart-title=\"Room-Type Share by Borough (Full Borough Denominator)\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_room_datamart\" data-chart-config=\"{&quot;seriesColumn&quot;:&quot;room_type&quot;,&quot;aggregation&quot;:&quot;sum&quot;,&quot;sortBy&quot;:&quot;metric_desc&quot;,&quot;yFormat&quot;:&quot;pct1&quot;,&quot;xLabel&quot;:&quot;Borough&quot;,&quot;yLabel&quot;:&quot;Share of borough listings&quot;,&quot;showGrid&quot;:true,&quot;showLegend&quot;:true,&quot;legendPosition&quot;:&quot;top&quot;,&quot;palette&quot;:&quot;categorical&quot;}\" data-layout-width=\"1/2\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"chart\" data-chart-type=\"grouped-bar\" data-x-axis=\"borough\" data-y-axes=\"[&quot;listings&quot;]\" data-chart-title=\"Listing Volume by Borough &amp; Room Type\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_room_datamart\" data-chart-config=\"{&quot;seriesColumn&quot;:&quot;room_type&quot;,&quot;aggregation&quot;:&quot;sum&quot;,&quot;sortBy&quot;:&quot;metric_desc&quot;,&quot;yFormat&quot;:&quot;num0&quot;,&quot;xLabel&quot;:&quot;Borough&quot;,&quot;yLabel&quot;:&quot;Listings&quot;,&quot;showGrid&quot;:true,&quot;showLegend&quot;:true,&quot;legendPosition&quot;:&quot;top&quot;,&quot;palette&quot;:&quot;ocean&quot;}\" data-layout-width=\"1/2\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"chart\" data-chart-type=\"horizontal-bar\" data-x-axis=\"borough\" data-y-axes=\"[&quot;avg_availability_days&quot;]\" data-chart-title=\"Mean Valid Calendar Availability by Borough (0–365 Days)\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_summary\" data-chart-config=\"{&quot;aggregation&quot;:&quot;none&quot;,&quot;sortBy&quot;:&quot;metric_asc&quot;,&quot;yFormat&quot;:&quot;num1&quot;,&quot;xLabel&quot;:&quot;Borough&quot;,&quot;yLabel&quot;:&quot;Mean available days&quot;,&quot;showGrid&quot;:true,&quot;showLegend&quot;:false,&quot;palette&quot;:&quot;warm&quot;}\" data-layout-width=\"1/2\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"chart\" data-chart-type=\"area\" data-x-axis=\"construction_year\" data-y-axes=\"[&quot;listings&quot;]\" data-chart-title=\"Listings by Recorded Construction Year (2003–2022)\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"construction_year_mix\" data-chart-config=\"{&quot;seriesColumn&quot;:&quot;borough&quot;,&quot;aggregation&quot;:&quot;sum&quot;,&quot;sortBy&quot;:&quot;x_asc&quot;,&quot;yFormat&quot;:&quot;num0&quot;,&quot;xLabel&quot;:&quot;Construction year&quot;,&quot;yLabel&quot;:&quot;Listings&quot;,&quot;showGrid&quot;:true,&quot;showLegend&quot;:true,&quot;legendPosition&quot;:&quot;top&quot;,&quot;palette&quot;:&quot;categorical&quot;}\" data-layout-width=\"1/2\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Borough × Room-Type Supply Breakdown\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"borough_room_datamart\" data-column-formats=\"{&quot;borough&quot;:{&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;left&quot;},&quot;room_type&quot;:{&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;left&quot;},&quot;listings&quot;:{&quot;format&quot;:&quot;num0&quot;,&quot;contentType&quot;:&quot;bar&quot;,&quot;align&quot;:&quot;right&quot;,&quot;summary&quot;:&quot;sum&quot;},&quot;borough_share&quot;:{&quot;format&quot;:&quot;pct1&quot;,&quot;contentType&quot;:&quot;colorscale&quot;,&quot;align&quot;:&quot;right&quot;},&quot;avg_price&quot;:{&quot;format&quot;:&quot;usd0&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;},&quot;avg_availability_days&quot;:{&quot;format&quot;:&quot;num1&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;},&quot;avg_reviews_per_month&quot;:{&quot;format&quot;:&quot;num2&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;}}\"></div><div data-type=\"toggle\" data-open=\"false\"><p><strong>Engineering Note: Preventing Denominator Distortion &amp; Zero-Count Gaps</strong></p><p>In <code>dashboard/supply.py</code>, borough shares are calculated before filtering by room type and missing combinations (such as hotel rooms in the Bronx and Staten Island) are explicitly reindexed to <code>0</code> via <code>reindex(..., fill_value=0)</code>. In this MemoLab datamart, the DuckDB window function <code>SUM(listings) OVER (PARTITION BY borough)</code> preserves the exact same invariant.</p></div></div><div data-note-tab-panel=\"\" data-tab-title=\"Statistical Comparisons\"><h2>Observational Listing-Setting Comparisons</h2><div data-type=\"callout\" data-icon=\"AlertTriangle\" data-emoji=\"AlertTriangle\"><p><strong>Observational scope (no causal claims): </strong>The bundled dataset lacks booking counts and randomized assignments. Both tests measure unadjusted associations on <code>reviews_per_month</code> (right-skewed: overall mean <code>1.375</code>, median <code>0.740</code>, missing for <code>15,818</code> of <code>102,058</code> listings).</p></div><div data-type=\"sql-cell\" data-source-kind=\"local-duckdb\" data-sql=\"SELECT\n    &#39;Instant booking&#39; AS comparison_group,\n    CASE WHEN instant_bookable THEN &#39;Enabled&#39; ELSE &#39;Disabled&#39; END AS setting_value,\n    COUNT(*) AS eligible_listings,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,\n    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month\nFROM &quot;airbnb_listings&quot;\nWHERE reviews_per_month IS NOT NULL AND instant_bookable IS NOT NULL\nGROUP BY instant_bookable\nUNION ALL\nSELECT\n    &#39;Cancellation policy&#39; AS comparison_group,\n    cancellation_policy AS setting_value,\n    COUNT(*) AS eligible_listings,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,\n    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month\nFROM &quot;airbnb_listings&quot;\nWHERE reviews_per_month IS NOT NULL AND cancellation_policy IS NOT NULL\nGROUP BY cancellation_policy\nORDER BY comparison_group ASC, eligible_listings DESC\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Setting Review Activity Cohorts\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-query-name=\"setting_review_cohorts\" data-hide-on-publish=\"true\"></div><div data-note-layout=\"\" data-layout-preset=\"columns-2\"><div data-note-layout-slot=\"\"><h3>Instant Booking (Welch’s t-Test)</h3><p><strong>Observed difference: </strong><code>+0.007</code> reviews/month (enabled <code>1.379</code> vs. disabled <code>1.372</code>).</p><p><strong>95% CI &amp; p-value: </strong><code>-0.017 to +0.030</code>, <code>p = 0.583</code> (<code>15,915</code> excluded). Because the interval spans zero, there is no statistical evidence of a mean difference.</p></div><div data-note-layout-slot=\"\"><h3>Cancellation Policy (One-Way ANOVA)</h3><p><strong>Largest gap between means: </strong><code>0.026</code> reviews/month (flexible <code>1.386</code>, moderate <code>1.382</code>, strict <code>1.360</code>).</p><p><strong>Omnibus test &amp; gate: </strong><code>F = 1.80</code>, <code>p = 0.165</code> (<code>15,888</code> excluded). Pairwise Tukey HSD tests are gated at <code>α = 0.05</code> and suppressed.</p></div></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"chart\" data-chart-type=\"grouped-bar\" data-x-axis=\"setting_value\" data-y-axes=\"[&quot;mean_reviews_per_month&quot;,&quot;median_reviews_per_month&quot;]\" data-chart-title=\"Mean vs. Median Reviews/Month by Listing Setting\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"setting_review_cohorts\" data-chart-config=\"{&quot;aggregation&quot;:&quot;none&quot;,&quot;sortBy&quot;:&quot;none&quot;,&quot;yFormat&quot;:&quot;num2&quot;,&quot;xLabel&quot;:&quot;Listing setting&quot;,&quot;yLabel&quot;:&quot;Reviews per month&quot;,&quot;showGrid&quot;:true,&quot;showLegend&quot;:true,&quot;legendPosition&quot;:&quot;top&quot;,&quot;palette&quot;:&quot;categorical&quot;}\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Review Activity Cohorts by Listing Setting\" data-show-search=\"false\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"setting_review_cohorts\" data-column-formats=\"{&quot;comparison_group&quot;:{&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;left&quot;},&quot;setting_value&quot;:{&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;left&quot;},&quot;eligible_listings&quot;:{&quot;format&quot;:&quot;num0&quot;,&quot;contentType&quot;:&quot;bar&quot;,&quot;align&quot;:&quot;right&quot;},&quot;mean_reviews_per_month&quot;:{&quot;format&quot;:&quot;num3&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;},&quot;median_reviews_per_month&quot;:{&quot;format&quot;:&quot;num3&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;},&quot;stddev_reviews_per_month&quot;:{&quot;format&quot;:&quot;num3&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;}}\"></div><div data-type=\"python-cell\" data-code=\"import pandas as pd\nfrom scipy import stats\n\nreviews = await note.asql(&quot;&quot;&quot;\n    SELECT reviews_per_month, instant_bookable, cancellation_policy\n    FROM &quot;airbnb_listings&quot;\n    WHERE reviews_per_month IS NOT NULL\n&quot;&quot;&quot;)\nfor col in (&quot;reviews_per_month&quot;, &quot;instant_bookable&quot;, &quot;cancellation_policy&quot;):\n    if reviews[col].dtype == &quot;object&quot;:\n        reviews[col] = [None if type(v).__name__ == &quot;JsNull&quot; else v for v in reviews[col]]\nreviews[&quot;reviews_per_month&quot;] = pd.to_numeric(reviews[&quot;reviews_per_month&quot;], errors=&quot;coerce&quot;)\nreviews = reviews.dropna(subset=[&quot;reviews_per_month&quot;])\n\n# 1. Instant booking: two-sided Welch&#39;s t-test (mirrors listing_analysis.py)\ninstant = reviews.dropna(subset=[&quot;instant_bookable&quot;])\nenabled = instant.loc[instant[&quot;instant_bookable&quot;] == True, &quot;reviews_per_month&quot;]\ndisabled = instant.loc[instant[&quot;instant_bookable&quot;] == False, &quot;reviews_per_month&quot;]\nwelch = stats.ttest_ind(enabled, disabled, equal_var=False)\nci = welch.confidence_interval()\n\n# 2. Cancellation policy: one-way ANOVA, Tukey HSD gated at alpha = 0.05\npolicies = reviews.dropna(subset=[&quot;cancellation_policy&quot;])\npolicy_means = policies.groupby(&quot;cancellation_policy&quot;)[&quot;reviews_per_month&quot;].mean()\nsamples = [g[&quot;reviews_per_month&quot;].to_numpy() for _, g in policies.groupby(&quot;cancellation_policy&quot;)]\nanova = stats.f_oneway(*samples)\n\npd.DataFrame([\n    {\n        &quot;Comparison&quot;: &quot;Instant booking (Welch t-test)&quot;,\n        &quot;Eligible_Listings&quot;: len(instant),\n        &quot;Observed_Effect&quot;: f&quot;{enabled.mean() - disabled.mean():+.4f} reviews/mo&quot;,\n        &quot;Test_Statistic&quot;: f&quot;t = {welch.statistic:.3f}&quot;,\n        &quot;P_Value&quot;: round(float(welch.pvalue), 4),\n        &quot;Gate_Decision&quot;: f&quot;95% CI [{ci.low:+.3f}, {ci.high:+.3f}] spans 0&quot;,\n    },\n    {\n        &quot;Comparison&quot;: &quot;Cancellation policy (One-way ANOVA)&quot;,\n        &quot;Eligible_Listings&quot;: len(policies),\n        &quot;Observed_Effect&quot;: f&quot;{policy_means.max() - policy_means.min():.4f} max gap&quot;,\n        &quot;Test_Statistic&quot;: f&quot;F = {anova.statistic:.3f}&quot;,\n        &quot;P_Value&quot;: round(float(anova.pvalue), 4),\n        &quot;Gate_Decision&quot;: &quot;p &gt;= 0.05; Tukey HSD suppressed&quot;,\n    },\n])\" data-stdout=\"\" data-stderr=\"\" data-images=\"[]\" data-cell-title=\"Reproduce Welch&#39;s t-Test &amp; One-Way ANOVA in Pyodide WASM\" data-packages=\"[&quot;pandas&quot;,&quot;scipy&quot;]\"></div></div><div data-note-tab-panel=\"\" data-tab-title=\"Architecture &amp; Data Pipeline\"><h2>End-to-End Architecture &amp; Data Quality Contract</h2><div data-note-layout=\"\" data-layout-preset=\"columns-2\"><div data-note-layout-slot=\"\"><h3>Single-Source Cleaning Flow</h3><ol><li><p><code>Airbnb_Open_Data.csv</code> (102,599 rows) is loaded by <code>clean_listings()</code> in <code>prepare_data.py</code>.</p></li><li><p>Exact duplicates are dropped (541 rows), primary-key uniqueness on <code>id</code> is asserted, and borough typos (<code>manhatan</code>, <code>brookln</code>) are normalized.</p></li><li><p>The pipeline writes <code>airbnb_data</code> + <code>data_quality</code> into <code>airbnb.db</code>, shared by both <code>data_preparation.ipynb</code> and <code>data_dashboard_and_abtest.py</code>.</p></li></ol></div><div data-note-layout-slot=\"\"><h3>Atomic Write &amp; Cache Safety</h3><ul><li><p><strong>Atomic database swap: </strong>Builds inside <code>TemporaryDirectory</code> and replaces the live file via <code>Path.replace()</code> so bad CSVs cannot corrupt <code>airbnb.db</code>.</p></li><li><p><strong>Cache invalidation: </strong>Streamlit’s <code>@st.cache_data</code> keys on <code>st_mtime_ns</code> and validates <code>data_version == 1</code>.</p></li><li><p><strong>Distinct-host denominator: </strong><code>verified_host_share()</code> deduplicates <code>host_id</code> before dividing, preventing multi-listing hosts from inflating verification rates.</p></li></ul></div></div><table><tbody><tr><th colspan=\"3\"><p>Codebase Layer &amp; Module Inventory</p></th></tr><tr><th><p>Layer</p></th><th><p>Key Files</p></th><th><p>Responsibility</p></th></tr><tr><td><p><strong>Data preparation</strong></p></td><td><p><code>prepare_data.py</code></p></td><td><p>Deduplication, ID validation, typo &amp; currency cleaning, range masking, atomic DuckDB build</p></td></tr><tr><td><p><strong>Statistical core</strong></p></td><td><p><code>listing_analysis.py</code></p></td><td><p>Borough room-mix shares, distinct verified-host share, Welch’s t-test, one-way ANOVA + gated Tukey HSD</p></td></tr><tr><td><p><strong>Dashboard entry</strong></p></td><td><p><code>data_dashboard_and_abtest.py</code></p></td><td><p>Read-only DuckDB loader with mtime cache invalidation and four-tab Streamlit layout</p></td></tr><tr><td><p><strong>Dashboard views</strong></p></td><td><p><code>dashboard/supply.py, reviews.py, details.py, charts.py, styles.css</code></p></td><td><p>Interactive borough/room filters, review cohort tables, host ratings &amp; availability charts, methods</p></td></tr><tr><td><p><strong>Exploratory notebook</strong></p></td><td><p><code>data_preparation.ipynb</code></p></td><td><p>DuckDB SQL room-mix query, quality audit inspection, and numeric field summaries</p></td></tr><tr><td><p><strong>Test suite</strong></p></td><td><p><code>tests/test_prepare_data.py, test_analysis.py, test_dashboard.py</code></p></td><td><p>7 regression and Streamlit AppTest checks covering edge cases and statistical directions</p></td></tr></tbody></table><div data-type=\"sql-cell\" data-source-kind=\"local-duckdb\" data-sql=\"SELECT\n    check_order,\n    check_name,\n    record_count,\n    handling\nFROM &quot;airbnb_quality_audit&quot;\nORDER BY check_order ASC\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Data Quality Audit\" data-show-search=\"true\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-query-name=\"quality_audit_view\" data-hide-on-publish=\"true\"></div><div data-type=\"sql-cell\" data-source-kind=\"note-query\" data-sql=\"\" data-connection-id=\"local-duckdb\" data-connection-name=\"DuckDB (Local WASM)\" data-view-mode=\"table\" data-chart-type=\"bar\" data-x-axis=\"\" data-y-axes=\"[]\" data-chart-title=\"Data Quality Audit of Bundled CSV (data_quality)\" data-show-search=\"false\" data-columns=\"[]\" data-rows=\"[]\" data-row-count=\"0\" data-sql-collapsed=\"true\" data-auto-run=\"true\" data-source-query-name=\"quality_audit_view\" data-column-formats=\"{&quot;check_order&quot;:{&quot;format&quot;:&quot;num0&quot;,&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;right&quot;},&quot;check_name&quot;:{&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;left&quot;},&quot;record_count&quot;:{&quot;format&quot;:&quot;num0&quot;,&quot;contentType&quot;:&quot;bar&quot;,&quot;align&quot;:&quot;right&quot;},&quot;handling&quot;:{&quot;contentType&quot;:&quot;text&quot;,&quot;align&quot;:&quot;left&quot;}}\"></div><div data-type=\"toggle\" data-open=\"false\"><p><strong>Cleaning Rules &amp; 26-Column Schema Summary</strong></p><ul><li><p><strong>Column normalization: </strong>Lowercase snake_case; drops source <code>license</code> column; parses <code>price</code> ($50–$1,200) and <code>service_fee</code> ($10–$240) to numeric.</p></li><li><p><strong>Range masking: </strong>Masks <code>availability_365</code> outside <code>0–365</code> (3,185 rows) to <code>NULL</code> while preserving <code>availability_invalid = TRUE</code>; masks <code>minimum_nights &lt; 1</code> (13 rows) to <code>NULL</code>.</p></li><li><p><strong>Host &amp; rating context: </strong>Mean 5-point rating is <code>3.29</code> (verified, <code>n = 50,687</code>) vs. <code>3.27</code> (unconfirmed, <code>n = 50,777</code>).</p></li></ul></div></div><div data-note-tab-panel=\"\" data-tab-title=\"Verification &amp; Reproducibility\"><h2>Automated Checks &amp; Local Reproduction</h2><ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><div><p><strong>Data preparation tests (3 checks): </strong>Exact deduplication, invalid availability/minimum-night masking, atomic rollback on conflicting IDs, and full-borough share denominators.</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><div><p><strong>Statistical analysis tests (3 checks): </strong>Distinct-host verification share, Welch CI sign/direction, and Tukey HSD significant vs. non-significant branches.</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><div><p><strong>Dashboard AppTest (1 check): </strong>Zero-count borough handling under room-type filtering and empty-selection state.</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><div><p><strong>Database build verification: </strong>102,058 unique listings prepared from 102,599 source rows (541 duplicates removed, 3,185 invalid availability values flagged).</p></div></li></ul><div data-type=\"toggle\" data-open=\"false\"><p><strong>Local Setup &amp; CLI Commands (Python 3.13)</strong></p><pre><code class=\"language-bash\">python3.13 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements.txt\npython prepare_data.py\npython -m unittest discover -s tests -v\npython -m streamlit run data_dashboard_and_abtest.py</code></pre></div><div data-type=\"toggle\" data-open=\"false\"><p><strong>Known Limitations &amp; Analytical Caveats</strong></p><ul><li><p><strong>Unspecified collection date: </strong>Findings apply strictly to the bundled <a href=\"https://www.kaggle.com/datasets/arianazmoudeh/airbnbopendata\" target=\"_blank\" rel=\"noopener noreferrer\">Kaggle Airbnb Open Data</a> snapshot.</p></li><li><p><strong>Unadjusted observational groups: </strong>Welch’s t-test and one-way ANOVA do not control for borough, room type, price, or host tenure.</p></li><li><p><strong>Right-skewed &amp; partially missing reviews: </strong><code>reviews_per_month</code> has mean <code>1.375</code> vs. median <code>0.740</code> and is missing for <code>15.5%</code> of listings.</p></li><li><p><strong>Ambiguous calendar availability: </strong><code>availability_365</code> conflates guest bookings with host calendar blocks and is reported descriptively.</p></li></ul></div></div></div>","markdown":"---\ntitle: \"NYC Airbnb Supply Explorer\"\n---\n\n# NYC Airbnb Supply Explorer\n\n# NYC Airbnb Supply Explorer — Portfolio Case Study & Live BI\n\nAn end-to-end DuckDB data pipeline, statistical analysis core, and interactive Streamlit dashboard comparing short-term rental inventory across New York City’s five boroughs and evaluating listing settings against review activity.\n\n> [!TIP]\n> **Stage datasets first for live SQL & Python: **Drag `datasets/airbnb_listings.parquet` (102,058 cleaned listings) and `datasets/airbnb_quality_audit.csv` onto your MemoLab page and click **Import for analysis**, then click **Run All** to activate all KPIs, filters, BI charts, and Pyodide statistical tests.\n\n### Headline Supply Divergence\n\nAcross **102,058** cleaned listings (**102,057** distinct hosts), **60.5%** of Manhattan listings are entire homes or apartments (`26,331 / 43,558`), whereas **58.4%** of Queens listings are private rooms (`7,712 / 13,197`). Observational tests on `reviews_per_month` show null differences for instant booking (`p = 0.583`) and cancellation policy (`p = 0.165`).\n\n### Reproducible ETL Contract\n\nA single `clean_listings()` function powers both the exploratory notebook and an atomic `TemporaryDirectory` DuckDB build, isolating corrupt CSVs and preserving a `data_quality` audit row.\n\n### Verified Stack & Snapshot\n\nPython 3.13, DuckDB 2.0, pandas 3.1, SciPy 1.18, statsmodels 0.15, Plotly 7.2, and Streamlit 1.67 — verified by **7/7 passing** `unittest` checks on `102,599` source rows.\n\n> [!NOTE]\n> MemoLab SQL Cell (`dataset_overview`)\n\n```sql\nSELECT\n    COUNT(*) AS unique_listings,\n    COUNT(DISTINCT host_id) AS distinct_hosts,\n    ROUND(\n        COUNT(DISTINCT CASE WHEN host_identity_verified = 'verified' THEN host_id END) * 1.0\n        / NULLIF(COUNT(DISTINCT host_id), 0),\n        4\n    ) AS verified_host_share,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(AVG(availability_365), 1) AS mean_availability_days\nFROM \"airbnb_listings\"\n```\n\n> [!NOTE]\n> MemoLab KPI Card (Unique Cleaned Listings) from `dataset_overview`\n\n> [!NOTE]\n> MemoLab KPI Card (Verified Hosts Share) from `dataset_overview`\n\n> [!NOTE]\n> MemoLab KPI Card (Mean Reviews / Month) from `dataset_overview`\n\n### Supply & Interactive BI\n\n## Interactive Borough & Room-Type Supply Explorer\n\nFilter by borough or room type below to slice the reactive BI grid. Following `dashboard/supply.py`, `borough_share` always uses **all listings in that borough** as its denominator so filtering to *Private room* keeps Queens at **58.4%** rather than an inflated 100%.\n\n> [!NOTE]\n> MemoLab SQL Cell (`borough_room_datamart`)\n\n```sql\nSELECT\n    neighbourhood_group AS borough,\n    room_type,\n    COUNT(*) AS listings,\n    COUNT(CASE WHEN host_identity_verified = 'verified' THEN 1 END) AS verified_listings,\n    SUM(COALESCE(number_of_reviews, 0)) AS total_reviews,\n    SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group) AS borough_total,\n    ROUND(COUNT(*) * 1.0 / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group), 0), 4) AS borough_share,\n    ROUND(AVG(price), 2) AS avg_price,\n    ROUND(AVG(availability_365), 1) AS avg_availability_days,\n    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month\nFROM \"airbnb_listings\"\nWHERE neighbourhood_group IS NOT NULL\nGROUP BY neighbourhood_group, room_type\nORDER BY borough_total DESC, listings DESC\n```\n\n> [!NOTE]\n> MemoLab SQL Cell (`borough_summary`)\n\n```sql\nSELECT\n    neighbourhood_group AS borough,\n    COUNT(*) AS listings,\n    COUNT(DISTINCT host_id) AS distinct_hosts,\n    ROUND(\n        COUNT(DISTINCT CASE WHEN host_identity_verified = 'verified' THEN host_id END) * 1.0\n        / NULLIF(COUNT(DISTINCT host_id), 0),\n        4\n    ) AS verified_host_share,\n    ROUND(AVG(price), 2) AS avg_price,\n    ROUND(QUANTILE_CONT(price, 0.5), 2) AS median_price,\n    ROUND(AVG(availability_365), 1) AS avg_availability_days,\n    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month,\n    ROUND(AVG(review_rate_number), 2) AS avg_rating\nFROM \"airbnb_listings\"\nWHERE neighbourhood_group IS NOT NULL\nGROUP BY ALL\nORDER BY avg_availability_days ASC\n```\n\n> [!NOTE]\n> MemoLab SQL Cell (`construction_year_mix`)\n\n```sql\nSELECT\n    CAST(construction_year AS INTEGER) AS construction_year,\n    neighbourhood_group AS borough,\n    room_type,\n    COUNT(*) AS listings,\n    ROUND(AVG(price), 2) AS avg_price\nFROM \"airbnb_listings\"\nWHERE construction_year IS NOT NULL AND neighbourhood_group IS NOT NULL\nGROUP BY ALL\nORDER BY construction_year ASC, listings DESC\n```\n\n> [!NOTE]\n> MemoLab Page Filter (`dropdown`): **Borough** on `borough_room_datamart.borough`\n\n> [!NOTE]\n> MemoLab Page Filter (`dropdown`): **Room Type** on `borough_room_datamart.room_type`\n\n> [!NOTE]\n> MemoLab KPI Card (Listings (Known Boroughs)) from `borough_room_datamart`\n\n> [!NOTE]\n> MemoLab KPI Card (Verified-Host Listings) from `borough_room_datamart`\n\n> [!NOTE]\n> MemoLab KPI Card (Total Recorded Reviews) from `borough_room_datamart`\n\n> [!NOTE]\n> MemoLab Chart (stacked-bar): Room-Type Share by Borough (Full Borough Denominator) from `borough_room_datamart`\n\n> [!NOTE]\n> MemoLab Chart (grouped-bar): Listing Volume by Borough & Room Type from `borough_room_datamart`\n\n> [!NOTE]\n> MemoLab Chart (horizontal-bar): Mean Valid Calendar Availability by Borough (0–365 Days) from `borough_summary`\n\n> [!NOTE]\n> MemoLab Chart (area): Listings by Recorded Construction Year (2003–2022) from `construction_year_mix`\n\n> [!NOTE]\n> MemoLab SQL Cell (`borough_room_datamart`)\n\n<details>\n<summary>**Engineering Note: Preventing Denominator Distortion & Zero-Count Gaps**</summary>\n\nIn `dashboard/supply.py`, borough shares are calculated before filtering by room type and missing combinations (such as hotel rooms in the Bronx and Staten Island) are explicitly reindexed to `0` via `reindex(..., fill_value=0)`. In this MemoLab datamart, the DuckDB window function `SUM(listings) OVER (PARTITION BY borough)` preserves the exact same invariant.\n\n</details>\n\n### Statistical Comparisons\n\n## Observational Listing-Setting Comparisons\n\n> [!WARNING]\n> **Observational scope (no causal claims): **The bundled dataset lacks booking counts and randomized assignments. Both tests measure unadjusted associations on `reviews_per_month` (right-skewed: overall mean `1.375`, median `0.740`, missing for `15,818` of `102,058` listings).\n\n> [!NOTE]\n> MemoLab SQL Cell (`setting_review_cohorts`)\n\n```sql\nSELECT\n    'Instant booking' AS comparison_group,\n    CASE WHEN instant_bookable THEN 'Enabled' ELSE 'Disabled' END AS setting_value,\n    COUNT(*) AS eligible_listings,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,\n    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month\nFROM \"airbnb_listings\"\nWHERE reviews_per_month IS NOT NULL AND instant_bookable IS NOT NULL\nGROUP BY instant_bookable\nUNION ALL\nSELECT\n    'Cancellation policy' AS comparison_group,\n    cancellation_policy AS setting_value,\n    COUNT(*) AS eligible_listings,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,\n    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month\nFROM \"airbnb_listings\"\nWHERE reviews_per_month IS NOT NULL AND cancellation_policy IS NOT NULL\nGROUP BY cancellation_policy\nORDER BY comparison_group ASC, eligible_listings DESC\n```\n\n### Instant Booking (Welch’s t-Test)\n\n**Observed difference: **`+0.007` reviews/month (enabled `1.379` vs. disabled `1.372`).\n\n**95% CI & p-value: **`-0.017 to +0.030`, `p = 0.583` (`15,915` excluded). Because the interval spans zero, there is no statistical evidence of a mean difference.\n\n### Cancellation Policy (One-Way ANOVA)\n\n**Largest gap between means: **`0.026` reviews/month (flexible `1.386`, moderate `1.382`, strict `1.360`).\n\n**Omnibus test & gate: **`F = 1.80`, `p = 0.165` (`15,888` excluded). Pairwise Tukey HSD tests are gated at `α = 0.05` and suppressed.\n\n> [!NOTE]\n> MemoLab Chart (grouped-bar): Mean vs. Median Reviews/Month by Listing Setting from `setting_review_cohorts`\n\n> [!NOTE]\n> MemoLab SQL Cell (`setting_review_cohorts`)\n\n> [!NOTE]\n> MemoLab Python Cell (Pyodide): **Reproduce Welch's t-Test & One-Way ANOVA in Pyodide WASM**\n\n```python\nimport pandas as pd\nfrom scipy import stats\n\nreviews = await note.asql(\"\"\"\n    SELECT reviews_per_month, instant_bookable, cancellation_policy\n    FROM \"airbnb_listings\"\n    WHERE reviews_per_month IS NOT NULL\n\"\"\")\nfor col in (\"reviews_per_month\", \"instant_bookable\", \"cancellation_policy\"):\n    if reviews[col].dtype == \"object\":\n        reviews[col] = [None if type(v).__name__ == \"JsNull\" else v for v in reviews[col]]\nreviews[\"reviews_per_month\"] = pd.to_numeric(reviews[\"reviews_per_month\"], errors=\"coerce\")\nreviews = reviews.dropna(subset=[\"reviews_per_month\"])\n\n# 1. Instant booking: two-sided Welch's t-test (mirrors listing_analysis.py)\ninstant = reviews.dropna(subset=[\"instant_bookable\"])\nenabled = instant.loc[instant[\"instant_bookable\"] == True, \"reviews_per_month\"]\ndisabled = instant.loc[instant[\"instant_bookable\"] == False, \"reviews_per_month\"]\nwelch = stats.ttest_ind(enabled, disabled, equal_var=False)\nci = welch.confidence_interval()\n\n# 2. Cancellation policy: one-way ANOVA, Tukey HSD gated at alpha = 0.05\npolicies = reviews.dropna(subset=[\"cancellation_policy\"])\npolicy_means = policies.groupby(\"cancellation_policy\")[\"reviews_per_month\"].mean()\nsamples = [g[\"reviews_per_month\"].to_numpy() for _, g in policies.groupby(\"cancellation_policy\")]\nanova = stats.f_oneway(*samples)\n\npd.DataFrame([\n    {\n        \"Comparison\": \"Instant booking (Welch t-test)\",\n        \"Eligible_Listings\": len(instant),\n        \"Observed_Effect\": f\"{enabled.mean() - disabled.mean():+.4f} reviews/mo\",\n        \"Test_Statistic\": f\"t = {welch.statistic:.3f}\",\n        \"P_Value\": round(float(welch.pvalue), 4),\n        \"Gate_Decision\": f\"95% CI [{ci.low:+.3f}, {ci.high:+.3f}] spans 0\",\n    },\n    {\n        \"Comparison\": \"Cancellation policy (One-way ANOVA)\",\n        \"Eligible_Listings\": len(policies),\n        \"Observed_Effect\": f\"{policy_means.max() - policy_means.min():.4f} max gap\",\n        \"Test_Statistic\": f\"F = {anova.statistic:.3f}\",\n        \"P_Value\": round(float(anova.pvalue), 4),\n        \"Gate_Decision\": \"p >= 0.05; Tukey HSD suppressed\",\n    },\n])\n```\n\n### Architecture & Data Pipeline\n\n## End-to-End Architecture & Data Quality Contract\n\n### Single-Source Cleaning Flow\n\n1. `Airbnb_Open_Data.csv` (102,599 rows) is loaded by `clean_listings()` in `prepare_data.py`.\n2. Exact duplicates are dropped (541 rows), primary-key uniqueness on `id` is asserted, and borough typos (`manhatan`, `brookln`) are normalized.\n3. The pipeline writes `airbnb_data` + `data_quality` into `airbnb.db`, shared by both `data_preparation.ipynb` and `data_dashboard_and_abtest.py`.\n\n### Atomic Write & Cache Safety\n\n- **Atomic database swap: **Builds inside `TemporaryDirectory` and replaces the live file via `Path.replace()` so bad CSVs cannot corrupt `airbnb.db`.\n- **Cache invalidation: **Streamlit’s `@st.cache_data` keys on `st_mtime_ns` and validates `data_version == 1`.\n- **Distinct-host denominator: **`verified_host_share()` deduplicates `host_id` before dividing, preventing multi-listing hosts from inflating verification rates.\n\n| Codebase Layer & Module Inventory |  |  |\n| --- | --- | --- |\n| Layer | Key Files | Responsibility |\n| **Data preparation** | `prepare_data.py` | Deduplication, ID validation, typo & currency cleaning, range masking, atomic DuckDB build |\n| **Statistical core** | `listing_analysis.py` | Borough room-mix shares, distinct verified-host share, Welch’s t-test, one-way ANOVA + gated Tukey HSD |\n| **Dashboard entry** | `data_dashboard_and_abtest.py` | Read-only DuckDB loader with mtime cache invalidation and four-tab Streamlit layout |\n| **Dashboard views** | `dashboard/supply.py, reviews.py, details.py, charts.py, styles.css` | Interactive borough/room filters, review cohort tables, host ratings & availability charts, methods |\n| **Exploratory notebook** | `data_preparation.ipynb` | DuckDB SQL room-mix query, quality audit inspection, and numeric field summaries |\n| **Test suite** | `tests/test_prepare_data.py, test_analysis.py, test_dashboard.py` | 7 regression and Streamlit AppTest checks covering edge cases and statistical directions |\n\n> [!NOTE]\n> MemoLab SQL Cell (`quality_audit_view`)\n\n```sql\nSELECT\n    check_order,\n    check_name,\n    record_count,\n    handling\nFROM \"airbnb_quality_audit\"\nORDER BY check_order ASC\n```\n\n> [!NOTE]\n> MemoLab SQL Cell (`quality_audit_view`)\n\n<details>\n<summary>**Cleaning Rules & 26-Column Schema Summary**</summary>\n\n- **Column normalization: **Lowercase snake_case; drops source `license` column; parses `price` ($50–$1,200) and `service_fee` ($10–$240) to numeric.\n- **Range masking: **Masks `availability_365` outside `0–365` (3,185 rows) to `NULL` while preserving `availability_invalid = TRUE`; masks `minimum_nights < 1` (13 rows) to `NULL`.\n- **Host & rating context: **Mean 5-point rating is `3.29` (verified, `n = 50,687`) vs. `3.27` (unconfirmed, `n = 50,777`).\n\n</details>\n\n### Verification & Reproducibility\n\n## Automated Checks & Local Reproduction\n\n- [x] **Data preparation tests (3 checks): **Exact deduplication, invalid availability/minimum-night masking, atomic rollback on conflicting IDs, and full-borough share denominators.\n- [x] **Statistical analysis tests (3 checks): **Distinct-host verification share, Welch CI sign/direction, and Tukey HSD significant vs. non-significant branches.\n- [x] **Dashboard AppTest (1 check): **Zero-count borough handling under room-type filtering and empty-selection state.\n- [x] **Database build verification: **102,058 unique listings prepared from 102,599 source rows (541 duplicates removed, 3,185 invalid availability values flagged).\n\n<details>\n<summary>**Local Setup & CLI Commands (Python 3.13)**</summary>\n\n```bash\npython3.13 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements.txt\npython prepare_data.py\npython -m unittest discover -s tests -v\npython -m streamlit run data_dashboard_and_abtest.py\n```\n\n</details>\n\n<details>\n<summary>**Known Limitations & Analytical Caveats**</summary>\n\n- **Unspecified collection date: **Findings apply strictly to the bundled [Kaggle Airbnb Open Data](https://www.kaggle.com/datasets/arianazmoudeh/airbnbopendata) snapshot.\n- **Unadjusted observational groups: **Welch’s t-test and one-way ANOVA do not control for borough, room type, price, or host tenure.\n- **Right-skewed & partially missing reviews: **`reviews_per_month` has mean `1.375` vs. median `0.740` and is missing for `15.5%` of listings.\n- **Ambiguous calendar availability: **`availability_365` conflates guest bookings with host calendar blocks and is reported descriptively.\n\n</details>\n"}]}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('memolab-payload').textContent);
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+      }
+
+      async function writeHtmlClipboard(html, plain) {
+        // Prefer synchronous copy-event handling so file:// pages succeed in all desktop browsers.
+        let handled = false;
+        const onCopy = (event) => {
+          if (!event.clipboardData) return;
+          if (html !== null) event.clipboardData.setData('text/html', html);
+          event.clipboardData.setData('text/plain', plain);
+          event.preventDefault();
+          handled = true;
+        };
+        const sel = window.getSelection ? window.getSelection() : null;
+        const savedRanges = [];
+        if (sel) {
+          for (let i = 0; i < sel.rangeCount; i++) savedRanges.push(sel.getRangeAt(i));
+        }
+        const needsTempSelection = !sel || sel.rangeCount === 0 || sel.isCollapsed;
+        let tempSpan = null;
+        if (sel && needsTempSelection) {
+          tempSpan = document.createElement('span');
+          tempSpan.textContent = ' ';
+          tempSpan.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none;';
+          document.body.appendChild(tempSpan);
+          const range = document.createRange();
+          range.selectNodeContents(tempSpan);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        document.addEventListener('copy', onCopy, { once: true });
+        try {
+          const ok = document.execCommand('copy');
+          if (ok && handled) return true;
+        } catch {}
+        finally {
+          document.removeEventListener('copy', onCopy);
+          if (tempSpan) {
+            tempSpan.remove();
+            if (sel) {
+              sel.removeAllRanges();
+              for (const r of savedRanges) sel.addRange(r);
+            }
+          }
+        }
+
+        if (navigator.clipboard && window.ClipboardItem && html !== null) {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'text/html': new Blob([html], { type: 'text/html' }),
+              'text/plain': new Blob([plain], { type: 'text/plain' }),
+            }),
+          ]);
+          return true;
+        }
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(plain);
+          return html === null;
+        }
+        throw new Error('Clipboard API blocked by browser.');
+      }
+
+      document.getElementById('copy-all-btn').addEventListener('click', async () => {
+        try {
+          await writeHtmlClipboard(payload.fullHtml, payload.fullMarkdown);
+          showToast('Copied full MemoLab memo! Click an empty top-level line in MemoLab and press Cmd+V.');
+        } catch (err) {
+          showToast('Copy failed: ' + (err && err.message ? err.message : String(err)));
+        }
+      });
+
+      document.getElementById('copy-md-btn').addEventListener('click', async () => {
+        try {
+          await writeHtmlClipboard(null, payload.fullMarkdown);
+          showToast('Copied Markdown fallback.');
+        } catch (err) {
+          showToast('Copy failed: ' + (err && err.message ? err.message : String(err)));
+        }
+      });
+
+      document.getElementById('theme-btn').addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        document.documentElement.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+      });
+
+      document.querySelectorAll('.pv-tabs').forEach((group) => {
+        const buttons = group.querySelectorAll(':scope > .pv-tab-bar .pv-tab-btn');
+        const panels = group.querySelectorAll(':scope > .pv-tab-panel');
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = btn.getAttribute('data-tab-idx');
+            buttons.forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab-idx') === idx));
+            panels.forEach((p) => p.classList.toggle('active', p.getAttribute('data-tab-idx') === idx));
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-copy-section]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const idx = Number(btn.getAttribute('data-copy-section'));
+          const sec = payload.sections[idx];
+          if (!sec) return;
+          try {
+            await writeHtmlClipboard(sec.html, sec.markdown);
+            showToast('Copied section "' + sec.title + '" for MemoLab!');
+          } catch (err) {
+            showToast('Copy failed: ' + (err && err.message ? err.message : String(err)));
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

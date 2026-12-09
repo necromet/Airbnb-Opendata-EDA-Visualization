@@ -1,0 +1,3381 @@
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "heading",
+      "attrs": {
+        "level": 1,
+        "textAlign": "left",
+        "blockId": "block_ced40d32-a452-4c16-b0f2-b72ec3215d84"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "NYC Airbnb Supply Explorer — Portfolio Case Study & Live BI"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "attrs": {
+        "textAlign": "left",
+        "blockId": "block_c2dddcdb-19a5-4f71-b914-11b2b24760f1"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "An end-to-end DuckDB data pipeline, statistical analysis core, and interactive Streamlit dashboard comparing short-term rental inventory across New York City’s five boroughs and evaluating listing settings against review activity.",
+          "marks": [
+            {
+              "type": "textStyle",
+              "attrs": {
+                "color": "#475569",
+                "fontFamily": "'Inter', sans-serif",
+                "fontSize": "16px"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "attrs": {
+        "icon": "Database",
+        "emoji": "Database",
+        "blockId": "block_7c3427f7-329a-4f37-ac85-8262971143a2"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": "left",
+            "blockId": "block_0a7baf0e-8ff2-4a0b-944b-1aa31b68d650"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Stage datasets first for live SQL & Python: ",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Drag "
+            },
+            {
+              "type": "text",
+              "text": "datasets/airbnb_listings.parquet",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " (102,058 cleaned listings) and "
+            },
+            {
+              "type": "text",
+              "text": "datasets/airbnb_quality_audit.csv",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " onto your MemoLab page and click "
+            },
+            {
+              "type": "text",
+              "text": "Import for analysis",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", then click "
+            },
+            {
+              "type": "text",
+              "text": "Run All",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " to activate all KPIs, filters, BI charts, and Pyodide statistical tests."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "noteLayout",
+      "attrs": {
+        "preset": "bento",
+        "blockId": "block_e6a75b1c-06c1-4275-b44a-ceb1b6df2904"
+      },
+      "content": [
+        {
+          "type": "noteLayoutSlot",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3,
+                "textAlign": "left",
+                "blockId": "block_ad22bcb7-13ab-4115-9fe1-2bc05102efa5"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Headline Supply Divergence"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left",
+                "blockId": "block_d35c460f-5270-4bf5-b35e-1f97cf864603"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Across "
+                },
+                {
+                  "type": "text",
+                  "text": "102,058",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " cleaned listings ("
+                },
+                {
+                  "type": "text",
+                  "text": "102,057",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " distinct hosts), "
+                },
+                {
+                  "type": "text",
+                  "text": "60.5%",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " of Manhattan listings are entire homes or apartments ("
+                },
+                {
+                  "type": "text",
+                  "text": "26,331 / 43,558",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "), whereas "
+                },
+                {
+                  "type": "text",
+                  "text": "58.4%",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " of Queens listings are private rooms ("
+                },
+                {
+                  "type": "text",
+                  "text": "7,712 / 13,197",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "). Observational tests on "
+                },
+                {
+                  "type": "text",
+                  "text": "reviews_per_month",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " show null differences for instant booking ("
+                },
+                {
+                  "type": "text",
+                  "text": "p = 0.583",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ") and cancellation policy ("
+                },
+                {
+                  "type": "text",
+                  "text": "p = 0.165",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ")."
+                }
+              ]
+            }
+          ],
+          "attrs": {
+            "blockId": "block_b1765c79-f028-438c-8ce9-1e83d1ef95b0"
+          }
+        },
+        {
+          "type": "noteLayoutSlot",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3,
+                "textAlign": "left",
+                "blockId": "block_ac6a0b67-b833-4322-b483-848bd4852959"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Reproducible ETL Contract"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left",
+                "blockId": "block_6d0cefa0-95da-4f50-b12a-35c256941625"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A single "
+                },
+                {
+                  "type": "text",
+                  "text": "clean_listings()",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " function powers both the exploratory notebook and an atomic "
+                },
+                {
+                  "type": "text",
+                  "text": "TemporaryDirectory",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " DuckDB build, isolating corrupt CSVs and preserving a "
+                },
+                {
+                  "type": "text",
+                  "text": "data_quality",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " audit row."
+                }
+              ]
+            }
+          ],
+          "attrs": {
+            "blockId": "block_d541f510-7e75-4f5d-84ad-21432c687a23"
+          }
+        },
+        {
+          "type": "noteLayoutSlot",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3,
+                "textAlign": "left",
+                "blockId": "block_bd83c19c-0ad5-47de-8cc6-655cdb5bbcbb"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Verified Stack & Snapshot"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left",
+                "blockId": "block_f95b7851-76e1-4135-b659-f1913d7990d2"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Python 3.13, DuckDB 2.0, pandas 3.1, SciPy 1.18, statsmodels 0.15, Plotly 7.2, and Streamlit 1.67 — verified by "
+                },
+                {
+                  "type": "text",
+                  "text": "7/7 passing",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " "
+                },
+                {
+                  "type": "text",
+                  "text": "unittest",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " checks on "
+                },
+                {
+                  "type": "text",
+                  "text": "102,599",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " source rows."
+                }
+              ]
+            }
+          ],
+          "attrs": {
+            "blockId": "block_e9c98e22-e990-40a6-aa8f-45ef19412bef"
+          }
+        }
+      ]
+    },
+    {
+      "type": "sqlCell",
+      "attrs": {
+        "sourceKind": "local-duckdb",
+        "queryName": "dataset_overview",
+        "sql": "SELECT\n    COUNT(*) AS unique_listings,\n    COUNT(DISTINCT host_id) AS distinct_hosts,\n    ROUND(\n        COUNT(DISTINCT CASE WHEN host_identity_verified = 'verified' THEN host_id END) * 1.0\n        / NULLIF(COUNT(DISTINCT host_id), 0),\n        4\n    ) AS verified_host_share,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(AVG(availability_365), 1) AS mean_availability_days\nFROM \"airbnb_listings\"",
+        "viewMode": "table",
+        "layoutWidth": "full",
+        "hideOnPublish": true,
+        "isSqlCollapsed": true,
+        "autoRun": true,
+        "chartTitle": "Dataset Overview Metrics",
+        "blockId": "block_69591ba6-dbba-409c-a08f-d74c58cb5738"
+      }
+    },
+    {
+      "type": "sqlCell",
+      "attrs": {
+        "sourceKind": "note-query",
+        "sourceQueryName": "dataset_overview",
+        "viewMode": "kpi",
+        "layoutWidth": "1/3",
+        "isSqlCollapsed": true,
+        "autoRun": true,
+        "kpiConfig": {
+          "title": "Unique Cleaned Listings",
+          "subtitle": "From 102,599 source rows (541 duplicates removed)",
+          "valueColumn": "unique_listings",
+          "valueFormat": "num0",
+          "valueAggregation": "first"
+        },
+        "blockId": "block_b225fb64-79cb-40b6-994b-073fcccccb75"
+      }
+    },
+    {
+      "type": "sqlCell",
+      "attrs": {
+        "sourceKind": "note-query",
+        "sourceQueryName": "dataset_overview",
+        "viewMode": "kpi",
+        "layoutWidth": "1/3",
+        "isSqlCollapsed": true,
+        "autoRun": true,
+        "kpiConfig": {
+          "title": "Verified Hosts Share",
+          "subtitle": "Distinct verified hosts across 102,057 hosts",
+          "valueColumn": "verified_host_share",
+          "valueFormat": "pct1",
+          "valueAggregation": "first"
+        },
+        "blockId": "block_cbb7553d-8813-4eaf-a19b-4de94127dbef"
+      }
+    },
+    {
+      "type": "sqlCell",
+      "attrs": {
+        "sourceKind": "note-query",
+        "sourceQueryName": "dataset_overview",
+        "viewMode": "kpi",
+        "layoutWidth": "1/3",
+        "isSqlCollapsed": true,
+        "autoRun": true,
+        "kpiConfig": {
+          "title": "Mean Reviews / Month",
+          "subtitle": "n = 86,240 recorded (median 0.740)",
+          "valueColumn": "mean_reviews_per_month",
+          "valueFormat": "num2",
+          "valueAggregation": "first"
+        },
+        "blockId": "block_f994bbbd-54c9-4dca-9b1f-d88dc584dc8b"
+      }
+    },
+    {
+      "type": "noteTabs",
+      "content": [
+        {
+          "type": "noteTabPanel",
+          "attrs": {
+            "title": "Supply & Interactive BI",
+            "blockId": "block_e110a50e-b510-4422-a9de-88c9dcc37920"
+          },
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 2,
+                "textAlign": "left",
+                "blockId": "block_7980fce8-6867-4300-942b-0047b2397d1d"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Interactive Borough & Room-Type Supply Explorer"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "left",
+                "blockId": "block_28fdc581-c3b0-4c38-922c-017bc0167786"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Filter by borough or room type below to slice the reactive BI grid. Following "
+                },
+                {
+                  "type": "text",
+                  "text": "dashboard/supply.py",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", "
+                },
+                {
+                  "type": "text",
+                  "text": "borough_share",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " always uses "
+                },
+                {
+                  "type": "text",
+                  "text": "all listings in that borough",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " as its denominator so filtering to "
+                },
+                {
+                  "type": "text",
+                  "text": "Private room",
+                  "marks": [
+                    {
+                      "type": "italic"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " keeps Queens at "
+                },
+                {
+                  "type": "text",
+                  "text": "58.4%",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " rather than an inflated 100%."
+                }
+              ]
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "local-duckdb",
+                "queryName": "borough_room_datamart",
+                "sql": "SELECT\n    neighbourhood_group AS borough,\n    room_type,\n    COUNT(*) AS listings,\n    COUNT(CASE WHEN host_identity_verified = 'verified' THEN 1 END) AS verified_listings,\n    SUM(COALESCE(number_of_reviews, 0)) AS total_reviews,\n    SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group) AS borough_total,\n    ROUND(COUNT(*) * 1.0 / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group), 0), 4) AS borough_share,\n    ROUND(AVG(price), 2) AS avg_price,\n    ROUND(AVG(availability_365), 1) AS avg_availability_days,\n    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month\nFROM \"airbnb_listings\"\nWHERE neighbourhood_group IS NOT NULL\nGROUP BY neighbourhood_group, room_type\nORDER BY borough_total DESC, listings DESC",
+                "viewMode": "table",
+                "layoutWidth": "full",
+                "hideOnPublish": true,
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "chartTitle": "Borough × Room Type Datamart",
+                "blockId": "block_081e7baa-eb0a-41db-8d25-f9335d0937c8"
+              }
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "local-duckdb",
+                "queryName": "borough_summary",
+                "sql": "SELECT\n    neighbourhood_group AS borough,\n    COUNT(*) AS listings,\n    COUNT(DISTINCT host_id) AS distinct_hosts,\n    ROUND(\n        COUNT(DISTINCT CASE WHEN host_identity_verified = 'verified' THEN host_id END) * 1.0\n        / NULLIF(COUNT(DISTINCT host_id), 0),\n        4\n    ) AS verified_host_share,\n    ROUND(AVG(price), 2) AS avg_price,\n    ROUND(QUANTILE_CONT(price, 0.5), 2) AS median_price,\n    ROUND(AVG(availability_365), 1) AS avg_availability_days,\n    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month,\n    ROUND(AVG(review_rate_number), 2) AS avg_rating\nFROM \"airbnb_listings\"\nWHERE neighbourhood_group IS NOT NULL\nGROUP BY ALL\nORDER BY avg_availability_days ASC",
+                "viewMode": "table",
+                "layoutWidth": "full",
+                "hideOnPublish": true,
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "chartTitle": "Borough Availability & Rating Summary",
+                "blockId": "block_51fbdafc-3a92-46f1-ba58-cf6b7de9307b"
+              }
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "local-duckdb",
+                "queryName": "construction_year_mix",
+                "sql": "SELECT\n    CAST(construction_year AS INTEGER) AS construction_year,\n    neighbourhood_group AS borough,\n    room_type,\n    COUNT(*) AS listings,\n    ROUND(AVG(price), 2) AS avg_price\nFROM \"airbnb_listings\"\nWHERE construction_year IS NOT NULL AND neighbourhood_group IS NOT NULL\nGROUP BY ALL\nORDER BY construction_year ASC, listings DESC",
+                "viewMode": "table",
+                "layoutWidth": "full",
+                "hideOnPublish": true,
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "chartTitle": "Listings by Construction Year",
+                "blockId": "block_973f1d63-1698-42ab-a1ab-f441921487d0"
+              }
+            },
+            {
+              "type": "noteFilter",
+              "attrs": {
+                "filterName": "borough_filter",
+                "label": "Borough",
+                "controlType": "dropdown",
+                "sourceQueryName": "borough_room_datamart",
+                "column": "borough",
+                "multiSelect": true,
+                "urlSync": true,
+                "layoutWidth": "1/2",
+                "blockId": "block_f5876528-a88c-43b5-bedc-d768bed66cd2"
+              }
+            },
+            {
+              "type": "noteFilter",
+              "attrs": {
+                "filterName": "room_type_filter",
+                "label": "Room Type",
+                "controlType": "dropdown",
+                "sourceQueryName": "borough_room_datamart",
+                "column": "room_type",
+                "multiSelect": true,
+                "urlSync": true,
+                "layoutWidth": "1/2",
+                "blockId": "block_2d49a709-becd-431f-b969-ec3b65357275"
+              }
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "note-query",
+                "sourceQueryName": "borough_room_datamart",
+                "viewMode": "kpi",
+                "layoutWidth": "1/3",
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "kpiConfig": {
+                  "title": "Listings (Known Boroughs)",
+                  "subtitle": "29 unknown-borough listings excluded from borough shares",
+                  "valueColumn": "listings",
+                  "valueFormat": "num0",
+                  "valueAggregation": "sum"
+                },
+                "blockId": "block_2830615a-c889-4345-ad68-053f999da158"
+              }
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "note-query",
+                "sourceQueryName": "borough_room_datamart",
+                "viewMode": "kpi",
+                "layoutWidth": "1/3",
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "kpiConfig": {
+                  "title": "Verified-Host Listings",
+                  "subtitle": "Listings marked host_identity_verified = 'verified'",
+                  "valueColumn": "verified_listings",
+                  "valueFormat": "num0",
+                  "valueAggregation": "sum"
+                },
+                "blockId": "block_8617ca43-27fa-4e1d-b268-32b4f116ee93"
+              }
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "note-query",
+                "sourceQueryName": "borough_room_datamart",
+                "viewMode": "kpi",
+                "layoutWidth": "1/3",
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "kpiConfig": {
+                  "title": "Total Recorded Reviews",
+                  "subtitle": "Cumulative number_of_reviews across selection",
+                  "valueColumn": "total_reviews",
+                  "valueFormat": "num0",
+                  "valueAggregation": "sum"
+                },
+                "blockId": "block_f9e1b5bd-ec75-420b-8769-24ca7789174d"
+              }
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "note-query",
+                "sourceQueryName": "borough_room_datamart",
+                "viewMode": "chart",
+                "chartType": "stacked-bar",
+                "xAxis": "borough",
+                "yAxes": [
+                  "borough_share"
+                ],
+                "chartTitle": "Room-Type Share by Borough (Full Borough Denominator)",
+                "layoutWidth": "1/2",
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "chartConfig": {
+                  "seriesColumn": "room_type",
+                  "aggregation": "sum",
+                  "sortBy": "metric_desc",
+                  "yFormat": "pct1",
+                  "xLabel": "Borough",
+                  "yLabel": "Share of borough listings",
+                  "showGrid": true,
+                  "showLegend": true,
+                  "legendPosition": "top",
+                  "palette": "categorical"
+                },
+                "blockId": "block_78092df5-3c2b-4a2f-9e02-3d816676e6a4"
+              }
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "note-query",
+                "sourceQueryName": "borough_room_datamart",
+                "viewMode": "chart",
+                "chartType": "grouped-bar",
+                "xAxis": "borough",
+                "yAxes": [
+                  "listings"
+                ],
+                "chartTitle": "Listing Volume by Borough & Room Type",
+                "layoutWidth": "1/2",
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "chartConfig": {
+                  "seriesColumn": "room_type",
+                  "aggregation": "sum",
+                  "sortBy": "metric_desc",
+                  "yFormat": "num0",
+                  "xLabel": "Borough",
+                  "yLabel": "Listings",
+                  "showGrid": true,
+                  "showLegend": true,
+                  "legendPosition": "top",
+                  "palette": "ocean"
+                },
+                "blockId": "block_67b9269d-0ef5-4003-9f47-0d55623a9d94"
+              }
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "note-query",
+                "sourceQueryName": "borough_summary",
+                "viewMode": "chart",
+                "chartType": "horizontal-bar",
+                "xAxis": "borough",
+                "yAxes": [
+                  "avg_availability_days"
+                ],
+                "chartTitle": "Mean Valid Calendar Availability by Borough (0–365 Days)",
+                "layoutWidth": "1/2",
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "chartConfig": {
+                  "aggregation": "none",
+                  "sortBy": "metric_asc",
+                  "yFormat": "num1",
+                  "xLabel": "Borough",
+                  "yLabel": "Mean available days",
+                  "showGrid": true,
+                  "showLegend": false,
+                  "palette": "warm"
+                },
+                "blockId": "block_d88ab3ce-4f0b-4bd2-8114-012d66ce78cf"
+              }
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "note-query",
+                "sourceQueryName": "construction_year_mix",
+                "viewMode": "chart",
+                "chartType": "area",
+                "xAxis": "construction_year",
+                "yAxes": [
+                  "listings"
+                ],
+                "chartTitle": "Listings by Recorded Construction Year (2003–2022)",
+                "layoutWidth": "1/2",
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "chartConfig": {
+                  "seriesColumn": "borough",
+                  "aggregation": "sum",
+                  "sortBy": "x_asc",
+                  "yFormat": "num0",
+                  "xLabel": "Construction year",
+                  "yLabel": "Listings",
+                  "showGrid": true,
+                  "showLegend": true,
+                  "legendPosition": "top",
+                  "palette": "categorical"
+                },
+                "blockId": "block_1635f788-3334-49d5-99fd-0f27923bf016"
+              }
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "note-query",
+                "sourceQueryName": "borough_room_datamart",
+                "viewMode": "table",
+                "chartTitle": "Borough × Room-Type Supply Breakdown",
+                "layoutWidth": "full",
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "showSearch": true,
+                "columnFormats": {
+                  "borough": {
+                    "contentType": "text",
+                    "align": "left"
+                  },
+                  "room_type": {
+                    "contentType": "text",
+                    "align": "left"
+                  },
+                  "listings": {
+                    "format": "num0",
+                    "contentType": "bar",
+                    "align": "right",
+                    "summary": "sum"
+                  },
+                  "borough_share": {
+                    "format": "pct1",
+                    "contentType": "colorscale",
+                    "align": "right"
+                  },
+                  "avg_price": {
+                    "format": "usd0",
+                    "contentType": "text",
+                    "align": "right"
+                  },
+                  "avg_availability_days": {
+                    "format": "num1",
+                    "contentType": "text",
+                    "align": "right"
+                  },
+                  "avg_reviews_per_month": {
+                    "format": "num2",
+                    "contentType": "text",
+                    "align": "right"
+                  }
+                },
+                "blockId": "block_cfc640b3-dc2b-4a26-ba6b-1d3025f59514"
+              }
+            },
+            {
+              "type": "toggle",
+              "attrs": {
+                "open": false,
+                "blockId": "block_1685e92b-22eb-465a-84cf-96fc33706ed2"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": "left",
+                    "blockId": "block_5f272e35-d580-4ee5-a0ca-84f7e50cd620"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Engineering Note: Preventing Denominator Distortion & Zero-Count Gaps",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": "left",
+                    "blockId": "block_05b485d3-49b8-4450-b730-de63d46235f5"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "In "
+                    },
+                    {
+                      "type": "text",
+                      "text": "dashboard/supply.py",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", borough shares are calculated before filtering by room type and missing combinations (such as hotel rooms in the Bronx and Staten Island) are explicitly reindexed to "
+                    },
+                    {
+                      "type": "text",
+                      "text": "0",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " via "
+                    },
+                    {
+                      "type": "text",
+                      "text": "reindex(..., fill_value=0)",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ". In this MemoLab datamart, the DuckDB window function "
+                    },
+                    {
+                      "type": "text",
+                      "text": "SUM(listings) OVER (PARTITION BY borough)",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " preserves the exact same invariant."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "noteTabPanel",
+          "attrs": {
+            "title": "Statistical Comparisons",
+            "blockId": "block_302737fb-e176-45e8-a60d-507beb79c30c"
+          },
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 2,
+                "textAlign": "left",
+                "blockId": "block_3f8e8646-b62a-46bd-af72-302fe6350101"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Observational Listing-Setting Comparisons"
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "attrs": {
+                "icon": "AlertTriangle",
+                "emoji": "AlertTriangle",
+                "blockId": "block_ac680f69-0568-4fc6-87a0-76d84b4db740"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": "left",
+                    "blockId": "block_688b1395-53bd-4ad6-a2ea-7e8f5a21dcc0"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Observational scope (no causal claims): ",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "The bundled dataset lacks booking counts and randomized assignments. Both tests measure unadjusted associations on "
+                    },
+                    {
+                      "type": "text",
+                      "text": "reviews_per_month",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " (right-skewed: overall mean "
+                    },
+                    {
+                      "type": "text",
+                      "text": "1.375",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", median "
+                    },
+                    {
+                      "type": "text",
+                      "text": "0.740",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", missing for "
+                    },
+                    {
+                      "type": "text",
+                      "text": "15,818",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " of "
+                    },
+                    {
+                      "type": "text",
+                      "text": "102,058",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " listings)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "local-duckdb",
+                "queryName": "setting_review_cohorts",
+                "sql": "SELECT\n    'Instant booking' AS comparison_group,\n    CASE WHEN instant_bookable THEN 'Enabled' ELSE 'Disabled' END AS setting_value,\n    COUNT(*) AS eligible_listings,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,\n    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month\nFROM \"airbnb_listings\"\nWHERE reviews_per_month IS NOT NULL AND instant_bookable IS NOT NULL\nGROUP BY instant_bookable\nUNION ALL\nSELECT\n    'Cancellation policy' AS comparison_group,\n    cancellation_policy AS setting_value,\n    COUNT(*) AS eligible_listings,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,\n    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month\nFROM \"airbnb_listings\"\nWHERE reviews_per_month IS NOT NULL AND cancellation_policy IS NOT NULL\nGROUP BY cancellation_policy\nORDER BY comparison_group ASC, eligible_listings DESC",
+                "viewMode": "table",
+                "layoutWidth": "full",
+                "hideOnPublish": true,
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "chartTitle": "Setting Review Activity Cohorts",
+                "blockId": "block_d34a373b-9728-47d7-9ce9-1159d7326f36"
+              }
+            },
+            {
+              "type": "noteLayout",
+              "attrs": {
+                "preset": "columns-2",
+                "blockId": "block_93e6c58b-67c1-4c59-910c-f35699ba305e"
+              },
+              "content": [
+                {
+                  "type": "noteLayoutSlot",
+                  "content": [
+                    {
+                      "type": "heading",
+                      "attrs": {
+                        "level": 3,
+                        "textAlign": "left",
+                        "blockId": "block_a2d34a68-5d85-448b-af97-684added45f5"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Instant Booking (Welch’s t-Test)"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "textAlign": "left",
+                        "blockId": "block_d465ad2c-f85f-44b1-8d23-7a48150ab7eb"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Observed difference: ",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": "+0.007",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " reviews/month (enabled "
+                        },
+                        {
+                          "type": "text",
+                          "text": "1.379",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " vs. disabled "
+                        },
+                        {
+                          "type": "text",
+                          "text": "1.372",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": ")."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "textAlign": "left",
+                        "blockId": "block_f168ea3e-87b9-4d72-bc35-62237574bf57"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "95% CI & p-value: ",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": "-0.017 to +0.030",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": ", "
+                        },
+                        {
+                          "type": "text",
+                          "text": "p = 0.583",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " ("
+                        },
+                        {
+                          "type": "text",
+                          "text": "15,915",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " excluded). Because the interval spans zero, there is no statistical evidence of a mean difference."
+                        }
+                      ]
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_1b8161f4-c45c-426f-9354-013a15806438"
+                  }
+                },
+                {
+                  "type": "noteLayoutSlot",
+                  "content": [
+                    {
+                      "type": "heading",
+                      "attrs": {
+                        "level": 3,
+                        "textAlign": "left",
+                        "blockId": "block_bdf01d3c-3501-49b1-a6f3-e6385bab8492"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Cancellation Policy (One-Way ANOVA)"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "textAlign": "left",
+                        "blockId": "block_901fb77b-778b-4dd3-9e89-9607b9fd9d02"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Largest gap between means: ",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": "0.026",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " reviews/month (flexible "
+                        },
+                        {
+                          "type": "text",
+                          "text": "1.386",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": ", moderate "
+                        },
+                        {
+                          "type": "text",
+                          "text": "1.382",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": ", strict "
+                        },
+                        {
+                          "type": "text",
+                          "text": "1.360",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": ")."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "textAlign": "left",
+                        "blockId": "block_7aa1b144-43ac-4c3f-9d83-38e53ed6c9e2"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Omnibus test & gate: ",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": "F = 1.80",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": ", "
+                        },
+                        {
+                          "type": "text",
+                          "text": "p = 0.165",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " ("
+                        },
+                        {
+                          "type": "text",
+                          "text": "15,888",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " excluded). Pairwise Tukey HSD tests are gated at "
+                        },
+                        {
+                          "type": "text",
+                          "text": "α = 0.05",
+                          "marks": [
+                            {
+                              "type": "code"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " and suppressed."
+                        }
+                      ]
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_df89dbd5-b040-4d80-a1c8-7fed5e20cca6"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "note-query",
+                "sourceQueryName": "setting_review_cohorts",
+                "viewMode": "chart",
+                "chartType": "grouped-bar",
+                "xAxis": "setting_value",
+                "yAxes": [
+                  "mean_reviews_per_month",
+                  "median_reviews_per_month"
+                ],
+                "chartTitle": "Mean vs. Median Reviews/Month by Listing Setting",
+                "layoutWidth": "full",
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "chartConfig": {
+                  "aggregation": "none",
+                  "sortBy": "none",
+                  "yFormat": "num2",
+                  "xLabel": "Listing setting",
+                  "yLabel": "Reviews per month",
+                  "showGrid": true,
+                  "showLegend": true,
+                  "legendPosition": "top",
+                  "palette": "categorical"
+                },
+                "blockId": "block_06af3941-ebb9-4289-8a3a-1036af535703"
+              }
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "note-query",
+                "sourceQueryName": "setting_review_cohorts",
+                "viewMode": "table",
+                "chartTitle": "Review Activity Cohorts by Listing Setting",
+                "layoutWidth": "full",
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "showSearch": false,
+                "columnFormats": {
+                  "comparison_group": {
+                    "contentType": "text",
+                    "align": "left"
+                  },
+                  "setting_value": {
+                    "contentType": "text",
+                    "align": "left"
+                  },
+                  "eligible_listings": {
+                    "format": "num0",
+                    "contentType": "bar",
+                    "align": "right"
+                  },
+                  "mean_reviews_per_month": {
+                    "format": "num3",
+                    "contentType": "text",
+                    "align": "right"
+                  },
+                  "median_reviews_per_month": {
+                    "format": "num3",
+                    "contentType": "text",
+                    "align": "right"
+                  },
+                  "stddev_reviews_per_month": {
+                    "format": "num3",
+                    "contentType": "text",
+                    "align": "right"
+                  }
+                },
+                "blockId": "block_ed2e7bbb-111b-4b27-9881-fc325acf49d1"
+              }
+            },
+            {
+              "type": "pythonCell",
+              "attrs": {
+                "title": "Reproduce Welch's t-Test & One-Way ANOVA in Pyodide WASM",
+                "code": "import pandas as pd\nfrom scipy import stats\n\nreviews = await note.asql(\"\"\"\n    SELECT reviews_per_month, instant_bookable, cancellation_policy\n    FROM \"airbnb_listings\"\n    WHERE reviews_per_month IS NOT NULL\n\"\"\")\nfor col in (\"reviews_per_month\", \"instant_bookable\", \"cancellation_policy\"):\n    if reviews[col].dtype == \"object\":\n        reviews[col] = [None if type(v).__name__ == \"JsNull\" else v for v in reviews[col]]\nreviews[\"reviews_per_month\"] = pd.to_numeric(reviews[\"reviews_per_month\"], errors=\"coerce\")\nreviews = reviews.dropna(subset=[\"reviews_per_month\"])\n\n# 1. Instant booking: two-sided Welch's t-test (mirrors listing_analysis.py)\ninstant = reviews.dropna(subset=[\"instant_bookable\"])\nenabled = instant.loc[instant[\"instant_bookable\"] == True, \"reviews_per_month\"]\ndisabled = instant.loc[instant[\"instant_bookable\"] == False, \"reviews_per_month\"]\nwelch = stats.ttest_ind(enabled, disabled, equal_var=False)\nci = welch.confidence_interval()\n\n# 2. Cancellation policy: one-way ANOVA, Tukey HSD gated at alpha = 0.05\npolicies = reviews.dropna(subset=[\"cancellation_policy\"])\npolicy_means = policies.groupby(\"cancellation_policy\")[\"reviews_per_month\"].mean()\nsamples = [g[\"reviews_per_month\"].to_numpy() for _, g in policies.groupby(\"cancellation_policy\")]\nanova = stats.f_oneway(*samples)\n\npd.DataFrame([\n    {\n        \"Comparison\": \"Instant booking (Welch t-test)\",\n        \"Eligible_Listings\": len(instant),\n        \"Observed_Effect\": f\"{enabled.mean() - disabled.mean():+.4f} reviews/mo\",\n        \"Test_Statistic\": f\"t = {welch.statistic:.3f}\",\n        \"P_Value\": round(float(welch.pvalue), 4),\n        \"Gate_Decision\": f\"95% CI [{ci.low:+.3f}, {ci.high:+.3f}] spans 0\",\n    },\n    {\n        \"Comparison\": \"Cancellation policy (One-way ANOVA)\",\n        \"Eligible_Listings\": len(policies),\n        \"Observed_Effect\": f\"{policy_means.max() - policy_means.min():.4f} max gap\",\n        \"Test_Statistic\": f\"F = {anova.statistic:.3f}\",\n        \"P_Value\": round(float(anova.pvalue), 4),\n        \"Gate_Decision\": \"p >= 0.05; Tukey HSD suppressed\",\n    },\n])",
+                "packages": [
+                  "pandas",
+                  "scipy"
+                ],
+                "isCodeCollapsed": false,
+                "blockId": "block_ea6f1038-5ac8-416e-9e23-e759d401d538"
+              }
+            }
+          ]
+        },
+        {
+          "type": "noteTabPanel",
+          "attrs": {
+            "title": "Architecture & Data Pipeline",
+            "blockId": "block_92cdd301-45e6-4e12-bc52-d92a1565e0e9"
+          },
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 2,
+                "textAlign": "left",
+                "blockId": "block_29a995b8-d398-48ea-85f5-e71da7e3f33e"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "End-to-End Architecture & Data Quality Contract"
+                }
+              ]
+            },
+            {
+              "type": "noteLayout",
+              "attrs": {
+                "preset": "columns-2",
+                "blockId": "block_f49d6bc9-13a0-45ea-930c-9c1f8a789be0"
+              },
+              "content": [
+                {
+                  "type": "noteLayoutSlot",
+                  "content": [
+                    {
+                      "type": "heading",
+                      "attrs": {
+                        "level": 3,
+                        "textAlign": "left",
+                        "blockId": "block_f756a4e6-20c2-4615-8107-0b0c12287318"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Single-Source Cleaning Flow"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "orderedList",
+                      "attrs": {
+                        "start": 1,
+                        "blockId": "block_3016a207-d6b0-476f-9f17-1ee550b25365"
+                      },
+                      "content": [
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "attrs": {
+                                "textAlign": "left",
+                                "blockId": "block_0a09a945-e55b-4d90-b955-150dd3f88c84"
+                              },
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Airbnb_Open_Data.csv",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": " (102,599 rows) is loaded by "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "clean_listings()",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": " in "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "prepare_data.py",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "."
+                                }
+                              ]
+                            }
+                          ],
+                          "attrs": {
+                            "blockId": "block_3f0cb19b-9d14-4225-8b85-dc5ed172ffb8"
+                          }
+                        },
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "attrs": {
+                                "textAlign": "left",
+                                "blockId": "block_fb54656d-a7ae-4b0c-bce1-497ffe0b1f3b"
+                              },
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Exact duplicates are dropped (541 rows), primary-key uniqueness on "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "id",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": " is asserted, and borough typos ("
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "manhatan",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": ", "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "brookln",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": ") are normalized."
+                                }
+                              ]
+                            }
+                          ],
+                          "attrs": {
+                            "blockId": "block_4af1c198-bc61-4b40-96a1-a031a2ca57ba"
+                          }
+                        },
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "attrs": {
+                                "textAlign": "left",
+                                "blockId": "block_1971655a-4703-479a-9cac-ed3358631228"
+                              },
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "The pipeline writes "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "airbnb_data",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": " + "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "data_quality",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": " into "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "airbnb.db",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": ", shared by both "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "data_preparation.ipynb",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": " and "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "data_dashboard_and_abtest.py",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "."
+                                }
+                              ]
+                            }
+                          ],
+                          "attrs": {
+                            "blockId": "block_66d5d6df-5c4d-48cb-a67a-1fa63154b009"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_81f43a92-a57f-458a-b326-66934406d04b"
+                  }
+                },
+                {
+                  "type": "noteLayoutSlot",
+                  "content": [
+                    {
+                      "type": "heading",
+                      "attrs": {
+                        "level": 3,
+                        "textAlign": "left",
+                        "blockId": "block_ba3f5546-66b5-4490-9a83-a6f8428736f9"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Atomic Write & Cache Safety"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "bulletList",
+                      "content": [
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "attrs": {
+                                "textAlign": "left",
+                                "blockId": "block_442472f0-92b8-4e8d-9ccf-8ed271652f19"
+                              },
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Atomic database swap: ",
+                                  "marks": [
+                                    {
+                                      "type": "bold"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "Builds inside "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "TemporaryDirectory",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": " and replaces the live file via "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "Path.replace()",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": " so bad CSVs cannot corrupt "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "airbnb.db",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "."
+                                }
+                              ]
+                            }
+                          ],
+                          "attrs": {
+                            "blockId": "block_2a83622a-c97f-4d65-8e6e-7157a8e86b48"
+                          }
+                        },
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "attrs": {
+                                "textAlign": "left",
+                                "blockId": "block_455b33ca-533b-4c82-9dba-8f3d89d458ee"
+                              },
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Cache invalidation: ",
+                                  "marks": [
+                                    {
+                                      "type": "bold"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "Streamlit’s "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "@st.cache_data",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": " keys on "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "st_mtime_ns",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": " and validates "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "data_version == 1",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "."
+                                }
+                              ]
+                            }
+                          ],
+                          "attrs": {
+                            "blockId": "block_19d442cd-8e98-45fa-ad76-2f4120f211ca"
+                          }
+                        },
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "attrs": {
+                                "textAlign": "left",
+                                "blockId": "block_e5e0fb7c-fc31-42ac-b4ce-5a607cd8ed2e"
+                              },
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Distinct-host denominator: ",
+                                  "marks": [
+                                    {
+                                      "type": "bold"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "verified_host_share()",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": " deduplicates "
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "host_id",
+                                  "marks": [
+                                    {
+                                      "type": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": " before dividing, preventing multi-listing hosts from inflating verification rates."
+                                }
+                              ]
+                            }
+                          ],
+                          "attrs": {
+                            "blockId": "block_25d1f0f4-6b4a-4c97-aee3-acf832e2f9d8"
+                          }
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_25d04226-2887-40f9-8694-abebc93ee3da"
+                      }
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_a77ca2f5-b4b0-42a1-8702-8f4cb2f5ebef"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "content": [
+                {
+                  "type": "tableRow",
+                  "content": [
+                    {
+                      "type": "tableHeader",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_4c4359de-daba-4616-b2e7-b3169fdd4c5e"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Codebase Layer & Module Inventory"
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "colspan": 3,
+                        "blockId": "block_4b4604f6-e75d-48c1-a03c-5dda0b362d72"
+                      }
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_60037198-5477-4005-b8a5-104fb6c4e1b2"
+                  }
+                },
+                {
+                  "type": "tableRow",
+                  "content": [
+                    {
+                      "type": "tableHeader",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_3e6c3eb2-4972-42e7-8e4c-9800df4aab65"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Layer"
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_c77f7b37-a15d-415b-8ab6-6d455494f8c8"
+                      }
+                    },
+                    {
+                      "type": "tableHeader",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_52871fcc-d131-49da-b507-4d39035c46d2"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Key Files"
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_f6bada28-4740-4ba7-a41d-8ba244766bb8"
+                      }
+                    },
+                    {
+                      "type": "tableHeader",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_dc5388c6-68fd-4628-a2c0-9a78be4fe0d4"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Responsibility"
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_c4766785-49b4-403c-81b3-21564adec092"
+                      }
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_a1a124ce-4c53-42f2-bfaf-2805120939f3"
+                  }
+                },
+                {
+                  "type": "tableRow",
+                  "content": [
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_f861b0b0-988d-4333-a31a-a0e3b35ba87d"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Data preparation",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_637713f5-8569-4f83-b720-2b2627dc243e"
+                      }
+                    },
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_0d9c8cd1-9815-4d85-9ef3-39a45618f2e7"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "prepare_data.py",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_3a85448d-c31e-4b3e-88df-cf0b1a3a261c"
+                      }
+                    },
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_5498e015-656a-4419-a67c-b51089bfa6ea"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Deduplication, ID validation, typo & currency cleaning, range masking, atomic DuckDB build"
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_c97718cb-d736-4814-9af7-1b6485ae117b"
+                      }
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_c3040b32-a1e9-4036-920c-7f242b1591b6"
+                  }
+                },
+                {
+                  "type": "tableRow",
+                  "content": [
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_f37db0b3-3a8a-4c9e-95c2-6cdad9df51f7"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Statistical core",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_9f9a32a2-2768-40ae-bb8a-afa7a8175b4a"
+                      }
+                    },
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_ec87754a-fea7-42cf-952d-1f245a2dba3f"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "listing_analysis.py",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_41976133-2a66-4581-9da1-7eda9d6c5066"
+                      }
+                    },
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_732faf56-f60a-4521-b8ff-c59b1ace94fe"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Borough room-mix shares, distinct verified-host share, Welch’s t-test, one-way ANOVA + gated Tukey HSD"
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_8f01fb4a-12d4-4853-91a5-6ba3b41f24ab"
+                      }
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_a076cbf9-7de1-4c0c-8ee9-e640b6dd286f"
+                  }
+                },
+                {
+                  "type": "tableRow",
+                  "content": [
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_06b6a98e-0200-40fd-b71d-e7190bc3f4ea"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Dashboard entry",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_7e7dc76f-4f08-4aec-80fb-ac1b1125fa3a"
+                      }
+                    },
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_dd401bd2-37d1-482b-94d7-9b7fc97dd901"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "data_dashboard_and_abtest.py",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_11427f43-600c-43fc-a84a-d2b049042390"
+                      }
+                    },
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_fa50ff66-3e9e-46ae-83ea-946ceff5cd59"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Read-only DuckDB loader with mtime cache invalidation and four-tab Streamlit layout"
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_3c115ddb-2fc7-4d47-b197-1dc3f9a6e97f"
+                      }
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_01a54923-b160-41c2-ba15-e3fee8036b96"
+                  }
+                },
+                {
+                  "type": "tableRow",
+                  "content": [
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_631f323b-a7c1-4aa1-abad-bcc7e55ce807"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Dashboard views",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_dcb6f534-6397-4022-8c9f-4f91fb50bb6a"
+                      }
+                    },
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_a0799b42-1fe6-4ca7-b431-4a5549dc4024"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "dashboard/supply.py, reviews.py, details.py, charts.py, styles.css",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_93bb54b7-37f9-4935-8273-a11f0f4a6451"
+                      }
+                    },
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_7aa3c758-0efa-4ad2-8127-530402c68671"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Interactive borough/room filters, review cohort tables, host ratings & availability charts, methods"
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_b505b115-981b-4e45-9c7a-0a6ce5135724"
+                      }
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_80183192-47ff-416e-907d-f47ad101a615"
+                  }
+                },
+                {
+                  "type": "tableRow",
+                  "content": [
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_7d4999e2-2510-4a59-b217-52f3674f6eef"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Exploratory notebook",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_c7a2dc43-dca1-4059-bf59-97adf16e34ac"
+                      }
+                    },
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_c4fc7ddd-3454-4c65-83d2-eb131271a88f"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "data_preparation.ipynb",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_a1282ae1-1953-46c3-8597-cd9b21755501"
+                      }
+                    },
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_80c1c604-932f-4216-8eef-d9c95b90c8bb"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "DuckDB SQL room-mix query, quality audit inspection, and numeric field summaries"
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_75fa21d3-da6c-41f9-b68e-2d67c1479265"
+                      }
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_e2b4f4b5-c9a6-4dc9-9ef7-827e721e5f7f"
+                  }
+                },
+                {
+                  "type": "tableRow",
+                  "content": [
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_846e44b4-3f38-46de-a09e-9d1f285dea1d"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Test suite",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_f5e8efeb-3ade-4fb4-aee5-51330cad2764"
+                      }
+                    },
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_39ed60cf-0209-4087-a6d1-82d8f9c3c539"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "tests/test_prepare_data.py, test_analysis.py, test_dashboard.py",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_14c897c6-1cf3-4629-9d06-19fe66db09cd"
+                      }
+                    },
+                    {
+                      "type": "tableCell",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_733edbfe-48a8-4a69-840a-15691092c33b"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "7 regression and Streamlit AppTest checks covering edge cases and statistical directions"
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_0afd805b-930c-4fe6-8935-c9ab7f8f8cf7"
+                      }
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_6ecd2c4d-8903-4f91-943f-ef33c623a0ec"
+                  }
+                }
+              ],
+              "attrs": {
+                "blockId": "block_2896d1d2-bc94-4997-b5c0-41b001208ed3"
+              }
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "local-duckdb",
+                "queryName": "quality_audit_view",
+                "sql": "SELECT\n    check_order,\n    check_name,\n    record_count,\n    handling\nFROM \"airbnb_quality_audit\"\nORDER BY check_order ASC",
+                "viewMode": "table",
+                "layoutWidth": "full",
+                "hideOnPublish": true,
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "chartTitle": "Data Quality Audit",
+                "blockId": "block_376c404b-9ed7-42b5-b684-716460dc2207"
+              }
+            },
+            {
+              "type": "sqlCell",
+              "attrs": {
+                "sourceKind": "note-query",
+                "sourceQueryName": "quality_audit_view",
+                "viewMode": "table",
+                "chartTitle": "Data Quality Audit of Bundled CSV (data_quality)",
+                "layoutWidth": "full",
+                "isSqlCollapsed": true,
+                "autoRun": true,
+                "showSearch": false,
+                "columnFormats": {
+                  "check_order": {
+                    "format": "num0",
+                    "contentType": "text",
+                    "align": "right"
+                  },
+                  "check_name": {
+                    "contentType": "text",
+                    "align": "left"
+                  },
+                  "record_count": {
+                    "format": "num0",
+                    "contentType": "bar",
+                    "align": "right"
+                  },
+                  "handling": {
+                    "contentType": "text",
+                    "align": "left"
+                  }
+                },
+                "blockId": "block_aac7d91a-8c49-40dc-9e67-808e7a6b50fa"
+              }
+            },
+            {
+              "type": "toggle",
+              "attrs": {
+                "open": false,
+                "blockId": "block_dd726a4d-5c16-4ef7-854e-30a23779221f"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": "left",
+                    "blockId": "block_20dca056-b1e5-4e33-ac64-d4b3d176073a"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Cleaning Rules & 26-Column Schema Summary",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "bulletList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_a25b35a5-ba02-4ee4-8317-b229c77ef799"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Column normalization: ",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": "Lowercase snake_case; drops source "
+                            },
+                            {
+                              "type": "text",
+                              "text": "license",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " column; parses "
+                            },
+                            {
+                              "type": "text",
+                              "text": "price",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " ($50–$1,200) and "
+                            },
+                            {
+                              "type": "text",
+                              "text": "service_fee",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " ($10–$240) to numeric."
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_bd283a48-0ec5-4676-b846-cee39f1c288a"
+                      }
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_9514ee9b-5a38-4fec-ac04-baefee4ad30e"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Range masking: ",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": "Masks "
+                            },
+                            {
+                              "type": "text",
+                              "text": "availability_365",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " outside "
+                            },
+                            {
+                              "type": "text",
+                              "text": "0–365",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " (3,185 rows) to "
+                            },
+                            {
+                              "type": "text",
+                              "text": "NULL",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " while preserving "
+                            },
+                            {
+                              "type": "text",
+                              "text": "availability_invalid = TRUE",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": "; masks "
+                            },
+                            {
+                              "type": "text",
+                              "text": "minimum_nights < 1",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " (13 rows) to "
+                            },
+                            {
+                              "type": "text",
+                              "text": "NULL",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": "."
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_4733efde-f047-4724-9339-ab012f6bc930"
+                      }
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_a5fdad1d-56f2-4d59-81ef-46c4b391315d"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Host & rating context: ",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": "Mean 5-point rating is "
+                            },
+                            {
+                              "type": "text",
+                              "text": "3.29",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " (verified, "
+                            },
+                            {
+                              "type": "text",
+                              "text": "n = 50,687",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": ") vs. "
+                            },
+                            {
+                              "type": "text",
+                              "text": "3.27",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " (unconfirmed, "
+                            },
+                            {
+                              "type": "text",
+                              "text": "n = 50,777",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": ")."
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_0667bff1-3ef5-4408-a6c4-693711fd6699"
+                      }
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_89598ad2-884e-4655-ac38-1431b5cb6c18"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "noteTabPanel",
+          "attrs": {
+            "title": "Verification & Reproducibility",
+            "blockId": "block_73262357-6b43-4809-91f7-921170489fbe"
+          },
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 2,
+                "textAlign": "left",
+                "blockId": "block_7dd150c7-257f-4c88-b549-a678e99ccf8b"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Automated Checks & Local Reproduction"
+                }
+              ]
+            },
+            {
+              "type": "taskList",
+              "content": [
+                {
+                  "type": "taskItem",
+                  "attrs": {
+                    "checked": true,
+                    "blockId": "block_926b1b16-e7a7-473b-b513-40101b6763cd"
+                  },
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "textAlign": "left",
+                        "blockId": "block_ff072723-3e7a-47cb-bb58-daccbfbad162"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Data preparation tests (3 checks): ",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": "Exact deduplication, invalid availability/minimum-night masking, atomic rollback on conflicting IDs, and full-borough share denominators."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "taskItem",
+                  "attrs": {
+                    "checked": true,
+                    "blockId": "block_76fa6b2b-3675-48d3-800b-db2609db96ba"
+                  },
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "textAlign": "left",
+                        "blockId": "block_1907937a-3fb2-4df3-91fe-f04b00a3bfe0"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Statistical analysis tests (3 checks): ",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": "Distinct-host verification share, Welch CI sign/direction, and Tukey HSD significant vs. non-significant branches."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "taskItem",
+                  "attrs": {
+                    "checked": true,
+                    "blockId": "block_79d9b077-0159-42cc-afb8-17e61c178216"
+                  },
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "textAlign": "left",
+                        "blockId": "block_dcb23404-5ca1-4c51-ba70-b4570d12d87f"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Dashboard AppTest (1 check): ",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": "Zero-count borough handling under room-type filtering and empty-selection state."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "taskItem",
+                  "attrs": {
+                    "checked": true,
+                    "blockId": "block_542965e0-8c52-4a17-8845-39d4d254000a"
+                  },
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "textAlign": "left",
+                        "blockId": "block_3852c87f-6331-48ce-b140-1a6db72ae21a"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Database build verification: ",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": "102,058 unique listings prepared from 102,599 source rows (541 duplicates removed, 3,185 invalid availability values flagged)."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "attrs": {
+                "blockId": "block_0932e9b5-6e83-4e58-82fd-2479d3499820"
+              }
+            },
+            {
+              "type": "toggle",
+              "attrs": {
+                "open": false,
+                "blockId": "block_8e6e1d07-001c-4250-a5d8-bd2dfcd8e039"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": "left",
+                    "blockId": "block_97fca72d-5923-4b55-b79d-3b740227013a"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Local Setup & CLI Commands (Python 3.13)",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "codeBlock",
+                  "attrs": {
+                    "language": "bash",
+                    "blockId": "block_2c989821-b3ab-4568-8474-be907b43e1e7"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "python3.13 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements.txt\npython prepare_data.py\npython -m unittest discover -s tests -v\npython -m streamlit run data_dashboard_and_abtest.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "toggle",
+              "attrs": {
+                "open": false,
+                "blockId": "block_7c906f25-cb18-420a-b42c-8cc44ffc0209"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "textAlign": "left",
+                    "blockId": "block_bf562237-9964-4817-9ff0-d4efbd1c0571"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Known Limitations & Analytical Caveats",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "bulletList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_c7c94f9e-bf7c-412c-a9e0-8ad8d3a4bd2a"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Unspecified collection date: ",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": "Findings apply strictly to the bundled "
+                            },
+                            {
+                              "type": "text",
+                              "text": "Kaggle Airbnb Open Data",
+                              "marks": [
+                                {
+                                  "type": "link",
+                                  "attrs": {
+                                    "href": "https://www.kaggle.com/datasets/arianazmoudeh/airbnbopendata"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " snapshot."
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_d446658c-50f1-455d-bcca-9fa5d6ad4a02"
+                      }
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_bb8ce8c5-764e-41d9-a4ff-a64597edd17a"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Unadjusted observational groups: ",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": "Welch’s t-test and one-way ANOVA do not control for borough, room type, price, or host tenure."
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_571b9c8c-5313-4a83-8aaa-cd8587a1c411"
+                      }
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_d047e598-1d47-4862-9bd0-3798e8d02625"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Right-skewed & partially missing reviews: ",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": "reviews_per_month",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " has mean "
+                            },
+                            {
+                              "type": "text",
+                              "text": "1.375",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " vs. median "
+                            },
+                            {
+                              "type": "text",
+                              "text": "0.740",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " and is missing for "
+                            },
+                            {
+                              "type": "text",
+                              "text": "15.5%",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " of listings."
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_a955ba52-2bb3-4e41-b7fa-a3cfe3f6936e"
+                      }
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "attrs": {
+                            "textAlign": "left",
+                            "blockId": "block_e526e65c-82b6-4347-966e-192db504fa91"
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Ambiguous calendar availability: ",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": "availability_365",
+                              "marks": [
+                                {
+                                  "type": "code"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " conflates guest bookings with host calendar blocks and is reported descriptively."
+                            }
+                          ]
+                        }
+                      ],
+                      "attrs": {
+                        "blockId": "block_c499520c-6950-4d53-a254-00e585b5499e"
+                      }
+                    }
+                  ],
+                  "attrs": {
+                    "blockId": "block_940bcdee-1168-4f84-8348-645c5143d501"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attrs": {
+        "blockId": "block_88ccfa7d-c11d-464f-805a-75a3bce4532d"
+      }
+    }
+  ]
+}

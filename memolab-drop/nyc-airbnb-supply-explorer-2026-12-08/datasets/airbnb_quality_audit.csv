@@ -1,0 +1,9 @@
+check_order,check_name,record_count,handling
+1,Source rows loaded,102599,Loaded from Airbnb_Open_Data.csv
+2,Exact duplicates removed,541,Dropped before primary-key check
+3,Unique cleaned listings,102058,Stored in airbnb_data with PRIMARY KEY (id)
+4,Missing borough,29,Retained in totals; excluded from borough shares
+5,Missing reviews per month,15818,Excluded from review comparisons
+6,Out-of-range availability (<0 or >365),3185,Flagged in availability_invalid and set to NULL
+7,Missing availability in source,448,Preserved as NULL
+8,Minimum stay < 1 night,13,Set to NULL

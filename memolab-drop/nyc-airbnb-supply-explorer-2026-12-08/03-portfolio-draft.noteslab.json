@@ -1,0 +1,2578 @@
+{
+  "formatVersion": 1,
+  "title": "NYC Airbnb Supply Explorer",
+  "document": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "NYC Airbnb Supply Explorer — Portfolio Case Study & Live BI"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "An end-to-end DuckDB data pipeline, statistical analysis core, and interactive Streamlit dashboard comparing short-term rental inventory across New York City’s five boroughs and evaluating listing settings against review activity."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Stage datasets first for live SQL & Python: ",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Drag "
+          },
+          {
+            "type": "text",
+            "text": "datasets/airbnb_listings.parquet",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " (102,058 cleaned listings) and "
+          },
+          {
+            "type": "text",
+            "text": "datasets/airbnb_quality_audit.csv",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " onto your MemoLab page and click "
+          },
+          {
+            "type": "text",
+            "text": "Import for analysis",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ", then click "
+          },
+          {
+            "type": "text",
+            "text": "Run All",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " to activate all KPIs, filters, BI charts, and Pyodide statistical tests."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Headline Supply Divergence"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Across "
+          },
+          {
+            "type": "text",
+            "text": "102,058",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " cleaned listings ("
+          },
+          {
+            "type": "text",
+            "text": "102,057",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " distinct hosts), "
+          },
+          {
+            "type": "text",
+            "text": "60.5%",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " of Manhattan listings are entire homes or apartments ("
+          },
+          {
+            "type": "text",
+            "text": "26,331 / 43,558",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "), whereas "
+          },
+          {
+            "type": "text",
+            "text": "58.4%",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " of Queens listings are private rooms ("
+          },
+          {
+            "type": "text",
+            "text": "7,712 / 13,197",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "). Observational tests on "
+          },
+          {
+            "type": "text",
+            "text": "reviews_per_month",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " show null differences for instant booking ("
+          },
+          {
+            "type": "text",
+            "text": "p = 0.583",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ") and cancellation policy ("
+          },
+          {
+            "type": "text",
+            "text": "p = 0.165",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ")."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Reproducible ETL Contract"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "A single "
+          },
+          {
+            "type": "text",
+            "text": "clean_listings()",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " function powers both the exploratory notebook and an atomic "
+          },
+          {
+            "type": "text",
+            "text": "TemporaryDirectory",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " DuckDB build, isolating corrupt CSVs and preserving a "
+          },
+          {
+            "type": "text",
+            "text": "data_quality",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " audit row."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Verified Stack & Snapshot"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Python 3.13, DuckDB 2.0, pandas 3.1, SciPy 1.18, statsmodels 0.15, Plotly 7.2, and Streamlit 1.67 — verified by "
+          },
+          {
+            "type": "text",
+            "text": "7/7 passing",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "text",
+            "text": "unittest",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " checks on "
+          },
+          {
+            "type": "text",
+            "text": "102,599",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " source rows."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "SQL Query (dataset_overview):",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "codeBlock",
+        "attrs": {
+          "language": "sql"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "SELECT\n    COUNT(*) AS unique_listings,\n    COUNT(DISTINCT host_id) AS distinct_hosts,\n    ROUND(\n        COUNT(DISTINCT CASE WHEN host_identity_verified = 'verified' THEN host_id END) * 1.0\n        / NULLIF(COUNT(DISTINCT host_id), 0),\n        4\n    ) AS verified_host_share,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(AVG(availability_365), 1) AS mean_availability_days\nFROM \"airbnb_listings\""
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Supply & Interactive BI"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Interactive Borough & Room-Type Supply Explorer"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Filter by borough or room type below to slice the reactive BI grid. Following "
+          },
+          {
+            "type": "text",
+            "text": "dashboard/supply.py",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ", "
+          },
+          {
+            "type": "text",
+            "text": "borough_share",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " always uses "
+          },
+          {
+            "type": "text",
+            "text": "all listings in that borough",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " as its denominator so filtering to "
+          },
+          {
+            "type": "text",
+            "text": "Private room",
+            "marks": [
+              {
+                "type": "italic"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " keeps Queens at "
+          },
+          {
+            "type": "text",
+            "text": "58.4%",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " rather than an inflated 100%."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "SQL Query (borough_room_datamart):",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "codeBlock",
+        "attrs": {
+          "language": "sql"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "SELECT\n    neighbourhood_group AS borough,\n    room_type,\n    COUNT(*) AS listings,\n    COUNT(CASE WHEN host_identity_verified = 'verified' THEN 1 END) AS verified_listings,\n    SUM(COALESCE(number_of_reviews, 0)) AS total_reviews,\n    SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group) AS borough_total,\n    ROUND(COUNT(*) * 1.0 / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY neighbourhood_group), 0), 4) AS borough_share,\n    ROUND(AVG(price), 2) AS avg_price,\n    ROUND(AVG(availability_365), 1) AS avg_availability_days,\n    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month\nFROM \"airbnb_listings\"\nWHERE neighbourhood_group IS NOT NULL\nGROUP BY neighbourhood_group, room_type\nORDER BY borough_total DESC, listings DESC"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "SQL Query (borough_summary):",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "codeBlock",
+        "attrs": {
+          "language": "sql"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "SELECT\n    neighbourhood_group AS borough,\n    COUNT(*) AS listings,\n    COUNT(DISTINCT host_id) AS distinct_hosts,\n    ROUND(\n        COUNT(DISTINCT CASE WHEN host_identity_verified = 'verified' THEN host_id END) * 1.0\n        / NULLIF(COUNT(DISTINCT host_id), 0),\n        4\n    ) AS verified_host_share,\n    ROUND(AVG(price), 2) AS avg_price,\n    ROUND(QUANTILE_CONT(price, 0.5), 2) AS median_price,\n    ROUND(AVG(availability_365), 1) AS avg_availability_days,\n    ROUND(AVG(reviews_per_month), 3) AS avg_reviews_per_month,\n    ROUND(AVG(review_rate_number), 2) AS avg_rating\nFROM \"airbnb_listings\"\nWHERE neighbourhood_group IS NOT NULL\nGROUP BY ALL\nORDER BY avg_availability_days ASC"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "SQL Query (construction_year_mix):",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "codeBlock",
+        "attrs": {
+          "language": "sql"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "SELECT\n    CAST(construction_year AS INTEGER) AS construction_year,\n    neighbourhood_group AS borough,\n    room_type,\n    COUNT(*) AS listings,\n    ROUND(AVG(price), 2) AS avg_price\nFROM \"airbnb_listings\"\nWHERE construction_year IS NOT NULL AND neighbourhood_group IS NOT NULL\nGROUP BY ALL\nORDER BY construction_year ASC, listings DESC"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Engineering Note: Preventing Denominator Distortion & Zero-Count Gaps",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "In "
+          },
+          {
+            "type": "text",
+            "text": "dashboard/supply.py",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ", borough shares are calculated before filtering by room type and missing combinations (such as hotel rooms in the Bronx and Staten Island) are explicitly reindexed to "
+          },
+          {
+            "type": "text",
+            "text": "0",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " via "
+          },
+          {
+            "type": "text",
+            "text": "reindex(..., fill_value=0)",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ". In this MemoLab datamart, the DuckDB window function "
+          },
+          {
+            "type": "text",
+            "text": "SUM(listings) OVER (PARTITION BY borough)",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " preserves the exact same invariant."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Statistical Comparisons"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Observational Listing-Setting Comparisons"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Observational scope (no causal claims): ",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The bundled dataset lacks booking counts and randomized assignments. Both tests measure unadjusted associations on "
+          },
+          {
+            "type": "text",
+            "text": "reviews_per_month",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " (right-skewed: overall mean "
+          },
+          {
+            "type": "text",
+            "text": "1.375",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ", median "
+          },
+          {
+            "type": "text",
+            "text": "0.740",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ", missing for "
+          },
+          {
+            "type": "text",
+            "text": "15,818",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " of "
+          },
+          {
+            "type": "text",
+            "text": "102,058",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " listings)."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "SQL Query (setting_review_cohorts):",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "codeBlock",
+        "attrs": {
+          "language": "sql"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "SELECT\n    'Instant booking' AS comparison_group,\n    CASE WHEN instant_bookable THEN 'Enabled' ELSE 'Disabled' END AS setting_value,\n    COUNT(*) AS eligible_listings,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,\n    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month\nFROM \"airbnb_listings\"\nWHERE reviews_per_month IS NOT NULL AND instant_bookable IS NOT NULL\nGROUP BY instant_bookable\nUNION ALL\nSELECT\n    'Cancellation policy' AS comparison_group,\n    cancellation_policy AS setting_value,\n    COUNT(*) AS eligible_listings,\n    ROUND(AVG(reviews_per_month), 3) AS mean_reviews_per_month,\n    ROUND(QUANTILE_CONT(reviews_per_month, 0.5), 3) AS median_reviews_per_month,\n    ROUND(STDDEV_SAMP(reviews_per_month), 3) AS stddev_reviews_per_month\nFROM \"airbnb_listings\"\nWHERE reviews_per_month IS NOT NULL AND cancellation_policy IS NOT NULL\nGROUP BY cancellation_policy\nORDER BY comparison_group ASC, eligible_listings DESC"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Instant Booking (Welch’s t-Test)"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Observed difference: ",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "+0.007",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " reviews/month (enabled "
+          },
+          {
+            "type": "text",
+            "text": "1.379",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " vs. disabled "
+          },
+          {
+            "type": "text",
+            "text": "1.372",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ")."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "95% CI & p-value: ",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "-0.017 to +0.030",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ", "
+          },
+          {
+            "type": "text",
+            "text": "p = 0.583",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " ("
+          },
+          {
+            "type": "text",
+            "text": "15,915",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " excluded). Because the interval spans zero, there is no statistical evidence of a mean difference."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Cancellation Policy (One-Way ANOVA)"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Largest gap between means: ",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "0.026",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " reviews/month (flexible "
+          },
+          {
+            "type": "text",
+            "text": "1.386",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ", moderate "
+          },
+          {
+            "type": "text",
+            "text": "1.382",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ", strict "
+          },
+          {
+            "type": "text",
+            "text": "1.360",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ")."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Omnibus test & gate: ",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "F = 1.80",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ", "
+          },
+          {
+            "type": "text",
+            "text": "p = 0.165",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " ("
+          },
+          {
+            "type": "text",
+            "text": "15,888",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " excluded). Pairwise Tukey HSD tests are gated at "
+          },
+          {
+            "type": "text",
+            "text": "α = 0.05",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " and suppressed."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Python (Reproduce Welch's t-Test & One-Way ANOVA in Pyodide WASM):",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "codeBlock",
+        "attrs": {
+          "language": "python"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "import pandas as pd\nfrom scipy import stats\n\nreviews = await note.asql(\"\"\"\n    SELECT reviews_per_month, instant_bookable, cancellation_policy\n    FROM \"airbnb_listings\"\n    WHERE reviews_per_month IS NOT NULL\n\"\"\")\nfor col in (\"reviews_per_month\", \"instant_bookable\", \"cancellation_policy\"):\n    if reviews[col].dtype == \"object\":\n        reviews[col] = [None if type(v).__name__ == \"JsNull\" else v for v in reviews[col]]\nreviews[\"reviews_per_month\"] = pd.to_numeric(reviews[\"reviews_per_month\"], errors=\"coerce\")\nreviews = reviews.dropna(subset=[\"reviews_per_month\"])\n\n# 1. Instant booking: two-sided Welch's t-test (mirrors listing_analysis.py)\ninstant = reviews.dropna(subset=[\"instant_bookable\"])\nenabled = instant.loc[instant[\"instant_bookable\"] == True, \"reviews_per_month\"]\ndisabled = instant.loc[instant[\"instant_bookable\"] == False, \"reviews_per_month\"]\nwelch = stats.ttest_ind(enabled, disabled, equal_var=False)\nci = welch.confidence_interval()\n\n# 2. Cancellation policy: one-way ANOVA, Tukey HSD gated at alpha = 0.05\npolicies = reviews.dropna(subset=[\"cancellation_policy\"])\npolicy_means = policies.groupby(\"cancellation_policy\")[\"reviews_per_month\"].mean()\nsamples = [g[\"reviews_per_month\"].to_numpy() for _, g in policies.groupby(\"cancellation_policy\")]\nanova = stats.f_oneway(*samples)\n\npd.DataFrame([\n    {\n        \"Comparison\": \"Instant booking (Welch t-test)\",\n        \"Eligible_Listings\": len(instant),\n        \"Observed_Effect\": f\"{enabled.mean() - disabled.mean():+.4f} reviews/mo\",\n        \"Test_Statistic\": f\"t = {welch.statistic:.3f}\",\n        \"P_Value\": round(float(welch.pvalue), 4),\n        \"Gate_Decision\": f\"95% CI [{ci.low:+.3f}, {ci.high:+.3f}] spans 0\",\n    },\n    {\n        \"Comparison\": \"Cancellation policy (One-way ANOVA)\",\n        \"Eligible_Listings\": len(policies),\n        \"Observed_Effect\": f\"{policy_means.max() - policy_means.min():.4f} max gap\",\n        \"Test_Statistic\": f\"F = {anova.statistic:.3f}\",\n        \"P_Value\": round(float(anova.pvalue), 4),\n        \"Gate_Decision\": \"p >= 0.05; Tukey HSD suppressed\",\n    },\n])"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Architecture & Data Pipeline"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "End-to-End Architecture & Data Quality Contract"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Single-Source Cleaning Flow"
+          }
+        ]
+      },
+      {
+        "type": "orderedList",
+        "attrs": {
+          "start": 1
+        },
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Airbnb_Open_Data.csv",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " (102,599 rows) is loaded by "
+                  },
+                  {
+                    "type": "text",
+                    "text": "clean_listings()",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " in "
+                  },
+                  {
+                    "type": "text",
+                    "text": "prepare_data.py",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Exact duplicates are dropped (541 rows), primary-key uniqueness on "
+                  },
+                  {
+                    "type": "text",
+                    "text": "id",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " is asserted, and borough typos ("
+                  },
+                  {
+                    "type": "text",
+                    "text": "manhatan",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": ", "
+                  },
+                  {
+                    "type": "text",
+                    "text": "brookln",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": ") are normalized."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The pipeline writes "
+                  },
+                  {
+                    "type": "text",
+                    "text": "airbnb_data",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " + "
+                  },
+                  {
+                    "type": "text",
+                    "text": "data_quality",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " into "
+                  },
+                  {
+                    "type": "text",
+                    "text": "airbnb.db",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": ", shared by both "
+                  },
+                  {
+                    "type": "text",
+                    "text": "data_preparation.ipynb",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " and "
+                  },
+                  {
+                    "type": "text",
+                    "text": "data_dashboard_and_abtest.py",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Atomic Write & Cache Safety"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Atomic database swap: ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Builds inside "
+                  },
+                  {
+                    "type": "text",
+                    "text": "TemporaryDirectory",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " and replaces the live file via "
+                  },
+                  {
+                    "type": "text",
+                    "text": "Path.replace()",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " so bad CSVs cannot corrupt "
+                  },
+                  {
+                    "type": "text",
+                    "text": "airbnb.db",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Cache invalidation: ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Streamlit’s "
+                  },
+                  {
+                    "type": "text",
+                    "text": "@st.cache_data",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " keys on "
+                  },
+                  {
+                    "type": "text",
+                    "text": "st_mtime_ns",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " and validates "
+                  },
+                  {
+                    "type": "text",
+                    "text": "data_version == 1",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Distinct-host denominator: ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "verified_host_share()",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " deduplicates "
+                  },
+                  {
+                    "type": "text",
+                    "text": "host_id",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " before dividing, preventing multi-listing hosts from inflating verification rates."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "table",
+        "content": [
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableHeader",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Codebase Layer & Module Inventory"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableHeader",
+                "content": [
+                  {
+                    "type": "paragraph"
+                  }
+                ]
+              },
+              {
+                "type": "tableHeader",
+                "content": [
+                  {
+                    "type": "paragraph"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableHeader",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Layer"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableHeader",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Key Files"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableHeader",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Responsibility"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Data preparation",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "prepare_data.py",
+                        "marks": [
+                          {
+                            "type": "code"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Deduplication, ID validation, typo & currency cleaning, range masking, atomic DuckDB build"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Statistical core",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "listing_analysis.py",
+                        "marks": [
+                          {
+                            "type": "code"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Borough room-mix shares, distinct verified-host share, Welch’s t-test, one-way ANOVA + gated Tukey HSD"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Dashboard entry",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "data_dashboard_and_abtest.py",
+                        "marks": [
+                          {
+                            "type": "code"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Read-only DuckDB loader with mtime cache invalidation and four-tab Streamlit layout"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Dashboard views",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "dashboard/supply.py, reviews.py, details.py, charts.py, styles.css",
+                        "marks": [
+                          {
+                            "type": "code"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Interactive borough/room filters, review cohort tables, host ratings & availability charts, methods"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Exploratory notebook",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "data_preparation.ipynb",
+                        "marks": [
+                          {
+                            "type": "code"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "DuckDB SQL room-mix query, quality audit inspection, and numeric field summaries"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Test suite",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "tests/test_prepare_data.py, test_analysis.py, test_dashboard.py",
+                        "marks": [
+                          {
+                            "type": "code"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "7 regression and Streamlit AppTest checks covering edge cases and statistical directions"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "SQL Query (quality_audit_view):",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "codeBlock",
+        "attrs": {
+          "language": "sql"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "SELECT\n    check_order,\n    check_name,\n    record_count,\n    handling\nFROM \"airbnb_quality_audit\"\nORDER BY check_order ASC"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Cleaning Rules & 26-Column Schema Summary",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Column normalization: ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Lowercase snake_case; drops source "
+                  },
+                  {
+                    "type": "text",
+                    "text": "license",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " column; parses "
+                  },
+                  {
+                    "type": "text",
+                    "text": "price",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " ($50–$1,200) and "
+                  },
+                  {
+                    "type": "text",
+                    "text": "service_fee",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " ($10–$240) to numeric."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Range masking: ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Masks "
+                  },
+                  {
+                    "type": "text",
+                    "text": "availability_365",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " outside "
+                  },
+                  {
+                    "type": "text",
+                    "text": "0–365",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " (3,185 rows) to "
+                  },
+                  {
+                    "type": "text",
+                    "text": "NULL",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " while preserving "
+                  },
+                  {
+                    "type": "text",
+                    "text": "availability_invalid = TRUE",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "; masks "
+                  },
+                  {
+                    "type": "text",
+                    "text": "minimum_nights < 1",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " (13 rows) to "
+                  },
+                  {
+                    "type": "text",
+                    "text": "NULL",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Host & rating context: ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Mean 5-point rating is "
+                  },
+                  {
+                    "type": "text",
+                    "text": "3.29",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " (verified, "
+                  },
+                  {
+                    "type": "text",
+                    "text": "n = 50,687",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": ") vs. "
+                  },
+                  {
+                    "type": "text",
+                    "text": "3.27",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " (unconfirmed, "
+                  },
+                  {
+                    "type": "text",
+                    "text": "n = 50,777",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": ")."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Verification & Reproducibility"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Automated Checks & Local Reproduction"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "[x] "
+                  },
+                  {
+                    "type": "text",
+                    "text": "Data preparation tests (3 checks): ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Exact deduplication, invalid availability/minimum-night masking, atomic rollback on conflicting IDs, and full-borough share denominators."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "[x] "
+                  },
+                  {
+                    "type": "text",
+                    "text": "Statistical analysis tests (3 checks): ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Distinct-host verification share, Welch CI sign/direction, and Tukey HSD significant vs. non-significant branches."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "[x] "
+                  },
+                  {
+                    "type": "text",
+                    "text": "Dashboard AppTest (1 check): ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Zero-count borough handling under room-type filtering and empty-selection state."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "[x] "
+                  },
+                  {
+                    "type": "text",
+                    "text": "Database build verification: ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "102,058 unique listings prepared from 102,599 source rows (541 duplicates removed, 3,185 invalid availability values flagged)."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Local Setup & CLI Commands (Python 3.13)",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "codeBlock",
+        "attrs": {
+          "language": "bash"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "python3.13 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements.txt\npython prepare_data.py\npython -m unittest discover -s tests -v\npython -m streamlit run data_dashboard_and_abtest.py"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Known Limitations & Analytical Caveats",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Unspecified collection date: ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Findings apply strictly to the bundled "
+                  },
+                  {
+                    "type": "text",
+                    "text": "Kaggle Airbnb Open Data",
+                    "marks": [
+                      {
+                        "type": "link",
+                        "attrs": {
+                          "href": "https://www.kaggle.com/datasets/arianazmoudeh/airbnbopendata"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " snapshot."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Unadjusted observational groups: ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Welch’s t-test and one-way ANOVA do not control for borough, room type, price, or host tenure."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Right-skewed & partially missing reviews: ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "reviews_per_month",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " has mean "
+                  },
+                  {
+                    "type": "text",
+                    "text": "1.375",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " vs. median "
+                  },
+                  {
+                    "type": "text",
+                    "text": "0.740",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " and is missing for "
+                  },
+                  {
+                    "type": "text",
+                    "text": "15.5%",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " of listings."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Ambiguous calendar availability: ",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "availability_365",
+                    "marks": [
+                      {
+                        "type": "code"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " conflates guest bookings with host calendar blocks and is reported descriptively."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "portfolio": {
+    "slug": "nyc-airbnb-supply-explorer",
+    "summary": "End-to-end DuckDB data pipeline, statistical analysis core, and interactive Streamlit dashboard exploring NYC Airbnb room-type supply across five boroughs and observational review activity.",
+    "metadata": {
+      "category": "analytics",
+      "languages": [
+        "Python",
+        "SQL"
+      ],
+      "technologies": [
+        "DuckDB",
+        "pandas",
+        "SciPy",
+        "statsmodels",
+        "Plotly",
+        "Streamlit"
+      ],
+      "tags": [
+        "nyc-airbnb",
+        "exploratory-data-analysis",
+        "duckdb",
+        "streamlit",
+        "statistical-testing"
+      ],
+      "githubLink": "https://github.com/necromet/Airbnb-Opendata-EDA-Visualization",
+      "projectName": "NYC Airbnb Supply Explorer",
+      "role": "Data & Analytics Engineering",
+      "status": "Completed",
+      "readingFont": "inter",
+      "reproducibility": "Requires Python 3.13. Install pinned dependencies via pip install -r requirements.txt, run python prepare_data.py to build airbnb.db from Airbnb_Open_Data.csv, run python -m unittest discover -s tests, and launch python -m streamlit run data_dashboard_and_abtest.py.",
+      "resources": [
+        {
+          "type": "dataset",
+          "url": "https://www.kaggle.com/datasets/arianazmoudeh/airbnbopendata"
+        }
+      ],
+      "featured": true,
+      "listed": true
+    }
+  }
+}

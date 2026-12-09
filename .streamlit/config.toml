@@ -1,0 +1,19 @@
+[theme.light]
+primaryColor = "#17685b"
+backgroundColor = "#fcfdfb"
+secondaryBackgroundColor = "#eef3ef"
+textColor = "#182b27"
+borderColor = "#ccd8d1"
+
+[theme.dark]
+primaryColor = "#79c9b6"
+backgroundColor = "#17221f"
+secondaryBackgroundColor = "#22322d"
+textColor = "#eef6f2"
+borderColor = "#41594f"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
